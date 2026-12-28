@@ -1,6 +1,6 @@
 import { label, placeName } from '../src/languages.mjs'
-import { formats } from '../src/plan.mjs'
-import { choicesFor, directLine, endpoints, newLeg, refreshLines, removePlace, syncRegions } from './model.mjs'
+import { cameraGroups, formats } from '../src/plan.mjs'
+import { choicesFor, directLine, endpoints, insertStop, refreshLines, removePlace, removeStop, syncRegions } from './model.mjs'
 
 import { button, el, grid, pick } from './controls.mjs'
 import { openSatellite } from './satellite-dialog.mjs'
@@ -332,7 +332,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
           origin.lastChild.value = trip.from
           return
         }
-        trip.legs.shift()
+        removeStop(trip, 0)
       }
       trip.from = value
       refresh()
@@ -350,12 +350,25 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
       if (!to) return
       const destination = pick(t('Destination', '目的地'), placeOptions(choices), to, (v) => { to = v })
       promptDialog(t('Add stop', '新增站點'), [destination], cancel, t('Add stop', '新增站點'), () => {
-        trip.legs.splice(i, 0, newLeg(to))
+        insertStop(trip, i, to)
         refresh()
       })
     }
+    const groups = cameraGroups(trip)
     trip.legs.forEach((leg, i) => {
       const row = el('div', null, 'leg')
+      const { first, last } = groups[i]
+      if (first !== last) {
+        row.classList.add('inShot')
+        if (first === i) {
+          row.classList.add('shotStart')
+          const count = last - first + 1
+          const heading = el('div', t(`Fixed camera · ${count} legs`, `共用固定鏡頭 · ${count} 個路段`), 'shotLabel')
+          heading.append(button(t('Group imagery', '群組衛星圖'), () => openSatellite(doc, trip, i, t, refresh), 'lookup'))
+          row.append(heading)
+        }
+        if (last === i) row.classList.add('shotEnd')
+      }
       const modes = {
         flight: t('Flight', '飛機'), train: t('Train', '火車'), car: t('Car', '汽車'),
         ferry: t('Ferry', '渡輪'), bicycle: t('Bicycle', '自行車'),
@@ -371,9 +384,9 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
         refresh()
       })
       const remove = button('×', () => {
-        trip.legs.splice(i, 1)
+        removeStop(trip, i)
         const previous = i ? trip.legs[i - 1].to : trip.from
-        if (trip.legs[i]?.to === previous) trip.legs.splice(i, 1)
+        if (trip.legs[i]?.to === previous) removeStop(trip, i)
         refresh()
       }, 'remove')
       remove.title = `${t('Remove stop', '移除站點')} · ${placeName(doc, leg.to)}`
@@ -381,6 +394,21 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
       const actions = el('div', null, 'legActions')
       if (choicesFor(doc, trip, i, true).length) {
         actions.append(button(t('+ Insert before', '＋ 在前面插入'), () => insert(i), 'add'))
+      }
+      if (i > 0) {
+        const share = el('label', null, 'shareCamera')
+        const toggle = el('input')
+        toggle.type = 'checkbox'
+        toggle.checked = leg.shareCamera === true
+        toggle.onchange = () => {
+          if (toggle.checked) leg.shareCamera = true
+          else delete leg.shareCamera
+          refresh()
+          root.querySelectorAll('.trip')[index].querySelectorAll('.leg')[i]
+            .querySelector('.shareCamera input').focus({ preventScroll: true })
+        }
+        share.append(toggle, t('Share camera with previous leg', '與上一段共用鏡頭'))
+        actions.append(share)
       }
       actions.append(legDetails(trip, leg, i))
       row.append(place, vehicle,
@@ -415,10 +443,13 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
       changed()
     }),
   ))
-  root.append(pick(t('Previous leg’s route', '上一段路徑'), {
-    hide: t('Hide', '隱藏'), show: t('Show in the same trip', '顯示同一趟旅程的上一段路徑'),
-  }, doc.showPreviousRoute ? 'show' : 'hide', (v) => {
-    doc.showPreviousRoute = v === 'show'
+  const history = doc.showPreviousRoute === 'group' ? 'group' : doc.showPreviousRoute ? 'show' : 'hide'
+  root.append(pick(t('Completed routes', '已完成的路徑'), {
+    hide: t('Hide', '隱藏'),
+    show: t('Previous leg in this trip', '同一趟旅程的上一段'),
+    group: t('All completed legs in this camera group', '目前鏡頭群組內的所有已完成路徑'),
+  }, history, (v) => {
+    doc.showPreviousRoute = v === 'group' ? 'group' : v === 'show'
     changed()
   }))
   root.append(el('h3', t('Opening and closing', '片頭與片尾')))

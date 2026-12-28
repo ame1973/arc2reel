@@ -26,6 +26,23 @@ export function newLeg(to) {
   return { to, mode: 'flight', moveSeconds: 1.5, holdSeconds: 0.5 }
 }
 
+export function insertStop(trip, index, to) {
+  const leg = newLeg(to)
+  // Inserting into a continuous shot keeps the two surrounding legs linked.
+  const next = trip.legs[index]
+  if (next?.shareCamera) {
+    leg.shareCamera = true
+    if (next.layer && next.layer === trip.legs[index - 1]?.layer) leg.layer = next.layer
+  }
+  trip.legs.splice(index, 0, leg)
+}
+
+export function removeStop(trip, index) {
+  const [removed] = trip.legs.splice(index, 1)
+  // Never attach the rest of a shot to an unrelated preceding leg.
+  if (!removed.shareCamera && trip.legs[index]) delete trip.legs[index].shareCamera
+}
+
 export function choicesFor(doc, trip, index, inserting = false) {
   const previous = index ? trip.legs[index - 1].to : trip.from
   const next = trip.legs[inserting ? index : index + 1]?.to
@@ -65,12 +82,15 @@ export function removePlace(doc, key, replacement) {
   for (const trip of doc.trips) {
     if (trip.from === key) trip.from = replacement ?? ''
     let previous = trip.from
-    trip.legs = trip.legs.filter((leg) => {
+    for (let i = 0; i < trip.legs.length;) {
+      const leg = trip.legs[i]
       if (leg.to === key) leg.to = replacement
-      if (!leg.to || previous === leg.to) return false
-      previous = leg.to
-      return true
-    })
+      if (!leg.to || previous === leg.to) removeStop(trip, i)
+      else {
+        previous = leg.to
+        i++
+      }
+    }
   }
   refreshLines(doc)
   syncRegions(doc)

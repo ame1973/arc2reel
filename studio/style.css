@@ -68,6 +68,13 @@ textarea { resize:vertical; min-height:90px }
 #editor .remove { align-self:center; margin-top:18px; font-size:24px }
 #editor .legActions { grid-column:1/-1; padding-top:3px; min-width:0 }
 .legActions .add { margin:0; font-size:12px; padding:6px 2px; float:right; background:none }
+.shareCamera { display:flex; align-items:center; gap:8px; cursor:pointer; padding:7px 0; color:var(--ink) }
+.shareCamera input { width:16px; height:16px; margin:0; accent-color:var(--accent); cursor:pointer }
+.leg.inShot { background:color-mix(in srgb,var(--route) 6%,white); padding-right:8px }
+.leg.inShot::before { width:4px; left:-1px; opacity:1 }
+.leg.shotStart { border-radius:0 10px 0 0; padding-top:8px }
+.leg.shotEnd { border-radius:0 0 10px 0; margin-bottom:12px }
+.shotLabel { grid-column:1/-1; display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; color:var(--ink); font-size:13px; font-weight:650; padding-bottom:6px }
 .legActions summary { cursor:pointer; color:var(--accent); padding:6px 0; font-size:13px }
 .legActions details[open] { padding:8px; background:var(--ice); border-radius:8px }
 .legActions details[open] .grid { grid-auto-flow:row; grid-template-columns:1fr 1fr }
@@ -119,7 +126,8 @@ dialog::backdrop { background:#04192ea8 }
   .trip { padding:15px }
   .leg,.placeRow { grid-auto-flow:row; grid-template-columns:1fr 1fr 26px; column-gap:6px; row-gap:6px; padding-left:16px }
   .leg>.remove,.placeRow>.remove { grid-column:3; grid-row:1 }
-  .leg>label:nth-child(3),.placeRow>label:nth-child(3) { grid-column:1 }
+  .leg>label:nth-of-type(3),.placeRow>label:nth-of-type(3) { grid-column:1 }
+  .leg.shotStart>.remove { grid-row:2 }
   .leg select { padding:8px 3px }
 }
 @media (max-width:815px) {

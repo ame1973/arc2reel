@@ -1,3 +1,23 @@
+import { cameraGroups } from '../src/plan.mjs'
+import { endpoints } from './model.mjs'
+
+// The crop and the camera use the same group boundaries, including detours.
+export function satelliteTarget(doc, trip, index, scope) {
+  const { first, last } = cameraGroups(trip)[index]
+  const group = scope === 'group'
+  const start = group ? first : index
+  const legs = group ? trip.legs.slice(first, last + 1) : [trip.legs[index]]
+  const whole = group || scope === 'route'
+  const points = legs.flatMap((leg, i) => {
+    const pins = endpoints(doc, trip, start + i)
+    if (!whole || leg.mode === 'flight') return pins
+    const line = leg.line?.coordinates
+    if (!Array.isArray(line) || line.length < 2) throw Error('bounds')
+    return [pins[0], ...line, pins[1]]
+  })
+  return { legs, bounds: cropBounds(points, whole ? 'route' : scope) }
+}
+
 // North-up CRS84 crops: the globe samples longitude and latitude directly.
 const metresPerDegree = 111195
 const eastScale = (lat) => metresPerDegree * Math.cos(lat * Math.PI / 180)
