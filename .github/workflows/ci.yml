@@ -13,20 +13,38 @@ jobs:
         node-version: ['24.x', '26.x']
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+      - name: Check release tag against package and lockfile
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
+          const tag = process.env.GITHUB_REF_NAME
+          assert.match(tag, /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:alpha|beta|rc)\.(?:0|[1-9]\d*))?$/)
+          const lock = read('package-lock.json')
+          for (const pkg of [read('package.json'), lock, lock.packages['']]) {
+            assert.equal(`v${pkg.version}`, tag, 'Tag must match the package and lockfile versions')
+          }
+          JS
       - run: npm ci
       - run: npm run validate
 
   render:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: validate
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24.x'
@@ -36,5 +54,41 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libnss3 libatk-bridge2.0-0t64 libgbm1 libasound2t64
-      - run: npm run render
-      - run: npm run verify
+      - name: Render and verify both demos
+        run: |
+          for input in examples/demo.json examples/demo.zh-TW.json; do
+            npm run render -- "$input"
+            npm run verify -- "$input"
+          done
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    needs: [validate, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Package the tested revision and checksum
+        run: |
+          name="ArcToReel-${GITHUB_REF_NAME}"
+          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD -- \
+            .github .gitignore .editorconfig .prettierrc.json .prettierignore .gitattributes \
+            assets docs examples licenses scripts src studio tests \
+            LICENSE README*.md CONTRIBUTING*.md NOTICE*.md eslint.config.mjs package*.json
+          unzip -tq "$name.zip"
+          sha256sum "$name.zip" > SHA256SUMS
+      - name: Publish the existing tag with generated release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          flags=()
+          if [[ "$tag" == *-* ]]; then flags+=(--prerelease --latest=false); fi
+          gh release create "$tag" "ArcToReel-$tag.zip" SHA256SUMS \
+            --verify-tag --generate-notes --title "ArcToReel $tag" "${flags[@]}"
