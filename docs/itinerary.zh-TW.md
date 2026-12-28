@@ -44,6 +44,14 @@
 ]
 ```
 
+## 選用線上查詢
+
+Studio 每次查詢前都會要求確認。「查詢經緯度」會將地名和語言送至 [Nominatim](https://operations.osmfoundation.org/policies/nominatim/)，選定候選地址後才會套用座標和旗幟。若使用自訂服務，請在啟動前將 `NOMINATIM_URL` 設成搜尋端點。請勿傳送私人地址。
+
+在路段的「細節 → 自動計算路線」中，汽車、自行車和火車會將兩端座標送至 [BRouter](https://brouter.de/)。渡輪透過 [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) 搜尋起點附近的航線，再於本機比對終點。只支援已標記為單一路徑，且兩端碼頭分別距指定端點不超過 3 公里的航線。不提供班次或導航資訊。
+
+計算成功才會取代原有路線，失敗時保留原值。請檢查結果，必要時手動修改座標陣列，或選「使用直線示意」離線繪製。套用查詢結果會將 OpenStreetMap 署名加入 `credits`，詳見[授權說明](../NOTICE.zh-TW.md)。
+
 ## 影片設定與時間
 
 | 欄位 | 說明 |

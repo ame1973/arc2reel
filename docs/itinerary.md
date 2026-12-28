@@ -44,6 +44,14 @@ A **place** is a route endpoint. Use a stable ID as the key in `places`, for exa
 ]
 ```
 
+## Optional online lookup
+
+Studio prompts before each lookup. **Find coordinates** sends a place name and language to [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Choose a matching address before applying its coordinates and flag. For a custom service set `NOMINATIM_URL` to the search endpoint before starting Studio. Do not submit private addresses.
+
+In a leg’s **Details → Calculate route**, [BRouter](https://brouter.de/) receives the two endpoints for driving, cycling or rail. For ferries, [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) searches near departure and Studio checks the arrival locally. Only single mapped ferry ways with both terminals within 3 km of the chosen endpoints are supported. This is not a timetable or navigation service.
+
+A successful calculation replaces the current line. Failure keeps it. Check the result, edit the coordinate array manually or choose **Use straight line** for an offline illustration. Applying lookup results adds OpenStreetMap attribution to `credits`. See [notices](../NOTICE.md).
+
 ## Film settings and timing
 
 | Field | Meaning |

@@ -25,3 +25,5 @@ React, Three.js, TopoJSON, Sharp and other npm dependencies retain their respect
 ## Your own sources
 
 GPS traces, rail and road data, and satellite imagery may have separate attribution or redistribution requirements. Check your rights and update the itinerary's `credits` field. For OpenStreetMap, see the [copyright and attribution guidelines](https://www.openstreetmap.org/copyright). Review `credits.txt` next to the rendered movie before using it in your post.
+
+Optional Studio lookups use [Nominatim](https://operations.osmfoundation.org/policies/nominatim/), [BRouter](https://brouter.de/) and [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API). When using results, keep “© OpenStreetMap contributors” and the [license link](https://www.openstreetmap.org/copyright) and provide visible attribution appropriate for your medium. The bundled routes are illustrative.

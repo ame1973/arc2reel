@@ -25,3 +25,5 @@ React、Three.js、TopoJSON、Sharp 等 npm 相依套件保留各自的授權。
 ## 自備資料
 
 GPS 軌跡、鐵路、道路及衛星影像可能另有署名或散布規定。請確認使用權限，並更新行程的 `credits` 欄位。使用 OpenStreetMap 時請參閱[版權與署名指引](https://www.openstreetmap.org/copyright)。發文前請確認影片旁的 `credits.txt` 內容是否完整。
+
+Studio 的選用查詢使用 [Nominatim](https://operations.osmfoundation.org/policies/nominatim/)、[BRouter](https://brouter.de/) 和 [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API)。套用查詢結果時，請保留「© OpenStreetMap contributors」及[授權連結](https://www.openstreetmap.org/copyright)，並依發表媒介提供可見署名。內附範例為示意路線。
