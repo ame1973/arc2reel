@@ -24,8 +24,9 @@ A **place** is a route endpoint. Use a stable ID as the key in `places`, for exa
 | `arc` | Nonnegative flight arc height factor, default `0.15`. Flights follow a local great-circle path. |
 | `line` | Required for all other modes. GeoJSON `LineString` geometry, not a Feature. Use at least two distinct points in travel order; endpoints must be less than 20 m from the matching `pin` or `coordinates`. |
 | `layer` | Optional key in `maps.layers` for a closer view. |
+| `shareCamera` | Set to `true` to keep the previous leg and this leg in the same fixed shot. Omit or set to `false` to start a new shot. The first leg of a trip cannot link backwards. |
 
-**Drive → ferry → drive** uses three independent legs. Add both ports as places first. This shortened example replaces the three legs between Nagasaki and Kumamoto in either demo. The straight lines illustrate the format, not navigable routes.
+**Drive → ferry → drive** uses three independently timed legs. Add both ports, then check **Share camera with previous leg** on the ferry and the final drive only. Studio fits the entire route, including bends, into one view. Uncheck a link to split the group. The following simplified example replaces the three legs between Nagasaki and Kumamoto in either demo; the straight lines are not for navigation.
 
 ```json
 [
@@ -34,11 +35,13 @@ A **place** is a route endpoint. Use a stable ID as the key in `places`, for exa
     "line": { "type": "LineString", "coordinates": [[129.8737, 32.7503], [130.375, 32.744]] }
   },
   {
-    "to": "KumamotoPort", "mode": "ferry", "moveSeconds": 1.0, "holdSeconds": 0.2,
+    "to": "KumamotoPort", "mode": "ferry", "shareCamera": true,
+    "moveSeconds": 1.0, "holdSeconds": 0.2,
     "line": { "type": "LineString", "coordinates": [[130.375, 32.744], [130.586, 32.761]] }
   },
   {
-    "to": "Kumamoto", "mode": "car", "moveSeconds": 0.7, "holdSeconds": 0.5,
+    "to": "Kumamoto", "mode": "car", "shareCamera": true,
+    "moveSeconds": 0.7, "holdSeconds": 0.5,
     "line": { "type": "LineString", "coordinates": [[130.586, 32.761], [130.7079, 32.8031]] }
   }
 ]
@@ -60,7 +63,7 @@ A successful calculation replaces the current line. Failure keeps it. Check the 
 | `year`, `overview` | Positive year and intro/outro centre coordinates. The closing caption uses the following year. |
 | `intro`, `outro` | At least 1.0 and 1.3 seconds respectively. |
 | `fps`, `aspectRatio` | 30 (default) or 60; `9:16` (1080×1920, default), `4:5` (1080×1350), `1:1` (1080×1080), `16:9` (1920×1080). |
-| `showPreviousRoute` | `true` draws the immediately preceding leg of this trip as a faint path. Default `false`. Both overview shots always show all routes. |
+| `showPreviousRoute` | `false` (default) hides completed legs, `true` shows just the previous leg in the trip, and `"group"` keeps all completed paths within the current camera group. Both overview shots always show all routes. |
 | `maps`, `credits` | Local map definitions and nonempty source attribution. |
 
 Place `name`, trip and leg `title`, and leg `note` accept a shared string or translations such as `{"en":"Spring","zh-TW":"春日","ja":"春"}`. Include `en` as fallback. Studio edits the selected translation when present as an object. Custom text is not machine-translated. Install local fallback fonts such as Noto Sans CJK SC or JP if glyphs are missing.
@@ -82,6 +85,8 @@ CDSE_CLIENT_SECRET=your-client-secret
 
 2. Open **Itinerary → Details → Get Sentinel-2 imagery**. Select the whole leg or a 20 km square around either endpoint, a year and a maximum cloud percentage. Review the geographic bounds, dimensions and estimated scale. Each uncached download requires confirmation and uses your account quota. Copernicus receives a bounding box and image settings, not your place names or route vertices.
 3. Review the result and choose **Save PNG** or **Apply to leg**. Applying sets `maps.layers`, the leg’s `layer` and source credits. Use **Satellite layer → Remove layer** to revert to the base map. Check coverage after changing a route.
+
+For a fixed shot, select **Group imagery → Camera group**. Studio includes all legs in one crop and asks for confirmation before downloading. **Apply to group** assigns the same layer to every leg, avoiding a change of imagery during transfers. **Remove group imagery** clears it from those legs without deleting the PNG. Changing the scope to **Whole leg** edits only the selected leg.
 
 At 10 m per pixel, a 20 km square is about 2000 × 2000 pixels. Larger crops are downsampled to fit 2500 × 2500. For very long or date-line crossings choose an endpoint or split the leg. The least-cloudy mosaic uses scene-level estimates; clouds and missing data can remain. Try a different year or higher cloud limit if no data is returned.
 

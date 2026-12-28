@@ -68,5 +68,7 @@ test('itinerary snippets compile when applied to the demo', () => {
   doc.trips[1].legs.splice(1, 3, ...legs)
   doc.trips[0].legs[2].layer = 'seoul'
   doc.maps = maps
-  assert.deepEqual(compile(doc).legs.slice(5, 8).map((leg) => leg.mode), ['C', 'B', 'C'])
+  const grouped = compile(doc).legs.slice(5, 8)
+  assert.deepEqual(grouped.map((leg) => leg.mode), ['C', 'B', 'C'])
+  assert.ok(grouped.every((leg) => leg.camera.first === 5 && leg.camera.last === 7))
 })

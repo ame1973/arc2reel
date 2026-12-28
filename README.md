@@ -40,7 +40,9 @@ Open [ArcToReel Studio](http://127.0.0.1:4173/) on the same computer. Start with
 | --- | --- |
 | **1. Places** | Add a station, landmark, building or town. Choose a flag by country name and set coordinates. Removing a place lets you replace or remove affected stops. |
 | **2. Itinerary** | Choose a starting point for each trip, then add, insert or remove stops. Choose **flight, train, car, ferry or bicycle** per leg. Travel and stay times use 0.1-second steps. A stay can be zero. |
-| **3. Film settings** | Set the intro, outro, map centre and whether to show the previous leg’s path. Choose **30 or 60 fps** and **9:16, 4:5, 1:1 or 16:9**. |
+| **3. Film settings** | Set the intro, outro, map centre and which completed routes stay visible. Choose **30 or 60 fps** and **9:16, 4:5, 1:1 or 16:9**. |
+
+**Keep one camera through a transfer.** In the Kyushu demo (12.3–15.9 s), the drive to Shimabara Port, ferry crossing and drive to Kumamoto share a fixed view. Check **Share camera with previous leg** on the second and third legs. Select **Completed routes → All completed legs in this camera group** to keep the trail visible. Use **Group imagery** to apply one satellite image to all three legs.
 
 The total is the intro, travel, stays and outro added together. To travel by **car → ferry → car**, add both ports as places and create three legs. Each has its own route and timing. A *place* is a stop; a *region* groups trips for the counter. The first destination’s flag sets the region unless you choose another one on a cross-border trip.
 
