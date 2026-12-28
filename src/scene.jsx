@@ -44,17 +44,14 @@ function offset(cam, x, y) {
   return cam
 }
 function getBounds(cam, samples) {
-  const xs = []
-  const ys = []
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
   for (const sample of samples) {
     const [x, y] = screen(sample, cam)
-    xs.push(x)
-    ys.push(y)
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
   }
-  const left = Math.min(...xs)
-  const right = Math.max(...xs)
-  const top = Math.min(...ys)
-  const bottom = Math.max(...ys)
   return {
     w: right - left,
     h: bottom - top,
@@ -62,7 +59,39 @@ function getBounds(cam, samples) {
     y: (bottom + top) / 2,
   }
 }
+// A shared shot is independent of playback order and the density of any
+// one route. Fit all projected samples, including bends and elevated arcs.
+const shots = new Map()
+function fixedPose({ first, last }) {
+  if (!shots.has(first)) {
+    const samples = legs.slice(first, last + 1).flatMap((leg) => track(leg).samples)
+    const low = [Infinity, Infinity, Infinity]
+    const high = [-Infinity, -Infinity, -Infinity]
+    for (const { x, y, z } of samples) {
+      low[0] = Math.min(low[0], x)
+      low[1] = Math.min(low[1], y)
+      low[2] = Math.min(low[2], z)
+      high[0] = Math.max(high[0], x)
+      high[1] = Math.max(high[1], y)
+      high[2] = Math.max(high[2], z)
+    }
+    const target = new T.Vector3(...low.map((v, i) => (v + high[i]) / 2)).normalize()
+    if (!target.length()) target.copy(samples[0]).normalize()
+    let range = Math.max(0.00001, 3 * Math.hypot(...high.map((v, i) => v - low[i])))
+    let cam, bounds
+    for (let j = 0; j < 8; j++) {
+      cam = camera({ target, range, tilt: 26, focusY: 924 })
+      bounds = getBounds(cam, samples)
+      // The centred overlay is 1080 × 1920 at every output aspect ratio.
+      range = Math.max(0.00001, range * Math.max(bounds.w / 844, bounds.h / 604))
+    }
+    shots.set(first, offset(cam, bounds.x - 540, bounds.y - 924))
+  }
+  // follow() sets frame-specific satellite uniforms on the returned camera.
+  return shots.get(first).clone()
+}
 export function pose(l, t) {
+  if (l.camera.first !== l.camera.last) return fixedPose(l.camera)
   const { a, b, samples } = track(l)
   const flight = l.mode === 'F'
   // Travel a short way over the great circle, with an ease-in at takeoff and settling at arrival.
@@ -164,18 +193,24 @@ export function follow(l, elapsed) {
     blend = 0
   const next = legs[l.id + 1],
     prev = legs[l.id - 1]
-  if (arr > l.hold * 0.42 && next && next.a === l.b) {
+  const leavesShot = l.id === l.camera.last && next?.a === l.b
+  const entersShot = l.id === l.camera.first && prev?.b === l.a
+  // Finish an incoming pan before a fixed shot begins if the previous stop
+  // has a hold. Without a hold use the first few frames of the movement.
+  const overlap = (before, after) => before.hold && after.camera.first !== after.camera.last
+    ? 0 : Math.min(4 * rate, after.move * 0.19)
+  if (leavesShot && arr > l.hold * 0.42) {
     const t = ease(
       (arr - l.hold * 0.42) /
-        (l.hold * 0.58 + Math.min(4 * rate, next.move * 0.19)),
+        (l.hold * 0.58 + overlap(l, next)),
     )
     stop = satellite(next)
     blend = t
     cam = transition(cam, pose(next, 0), point(l.b), t)
-  } else if (prev && prev.b === l.a && elapsed < Math.min(4 * rate, l.move * 0.19)) {
+  } else if (entersShot && elapsed < overlap(prev, l)) {
     const t = ease(
       (elapsed + prev.hold * 0.58) /
-        (prev.hold * 0.58 + Math.min(4 * rate, l.move * 0.19)),
+        (prev.hold * 0.58 + overlap(prev, l)),
     )
     start = satellite(prev)
     blend = t
@@ -326,21 +361,23 @@ export function Live({ l, cam, elapsed }) {
         Math.hypot(x - p.x, y - p.y) > size * 0.6,
     )
   const vis = ease((stay + rate) / (3 * rate)) * ease((l.hold * 0.73 - stay) / (3 * rate))
-  const opacity = 1 - ease((stay - l.hold * 0.44) / Math.max(1, l.hold * 0.4))
-  const previous = legs[l.previousRouteId]
+  const keep = l.id < l.camera.last && legs[l.id + 1].historyStart <= l.id
+  const opacity = keep ? 1 : 1 - ease((stay - l.hold * 0.44) / Math.max(1, l.hold * 0.4))
+  const history = legs.slice(l.historyStart, l.id)
   return (
     <>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <Defs />
-        {previous && (
+        {history.map((previous) => (
           <Line
+            key={previous.id}
             d={previousTrace(previous, cam)}
             c={previous.color}
             width={4}
             flight={previous.mode === 'F'}
-            opacity={0.55}
+            opacity={0.65}
           />
-        )}
+        ))}
         {visited.map((p, i) => (
           <Dot key={i} p={p} c="#99b3cd" r={5} />
         ))}

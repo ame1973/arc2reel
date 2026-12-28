@@ -119,7 +119,7 @@ test('each trip has its own departure without an implicit transfer or rewritten 
   assert.equal(first.from, 'Taipei')
   assert.equal(plan.legs.length, 9)
   assert.equal(plan.legs[4].a, 'Seoul')
-  assert.equal(plan.legs[4].previousRouteId, null)
+  assert.equal(plan.legs[4].historyStart, 4)
   assert.equal(plan.legs.at(-1).b, 'Taipei')
   assert.equal(plan.visited.size, 8)
   assert.doesNotMatch(movieTitle(doc), /from Taipei/)

@@ -36,7 +36,8 @@ test('English and Chinese demos animate the same two round trips', () => {
 
 test('showPreviousRoute draws only the preceding leg of the same trip', () => {
   const doc = demo()
-  const previous = (input) => compile(input).legs.map((leg) => leg.previousRouteId)
+  doc.showPreviousRoute = true
+  const previous = (input) => compile(input).legs.map((leg) => leg.historyStart < leg.id ? leg.historyStart : null)
   assert.deepEqual(previous(doc), [null, 0, 1, 2, null, 4, 5, 6, 7])
   const none = Array(9).fill(null)
   doc.showPreviousRoute = false

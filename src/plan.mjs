@@ -114,12 +114,23 @@ function checkRoute(leg, from, to, label) {
   check(!Object.hasOwn(leg, 'ferry'), 'Use a separate ferry leg: ' + label)
 }
 
+// Every leg in a continuous shot points to the same inclusive range. The
+// editor uses trip-local indices; the renderer uses global timeline indices.
+export function cameraGroups(trip, offset = 0) {
+  let group
+  return trip.legs.map((leg, i) => {
+    if (!i || !leg.shareCamera) group = { first: offset + i, last: offset + i }
+    else group.last = offset + i
+    return group
+  })
+}
+
 // Compile JSON into a frame plan shared by the CLI and the browser bundle.
 export function compile(doc) {
   check(isObject(doc), 'Expected an itinerary object')
   const { places, maps } = doc
   const { showPreviousRoute = false } = doc
-  check(typeof showPreviousRoute === 'boolean', 'Invalid showPreviousRoute')
+  check(typeof showPreviousRoute === 'boolean' || showPreviousRoute === 'group', 'Invalid showPreviousRoute')
   const outputFps = doc.fps ?? 30
   const ratio = doc.aspectRatio ?? '9:16'
   check(outputFps === 30 || outputFps === 60, 'Expected 30 or 60 fps')
@@ -171,8 +182,14 @@ export function compile(doc) {
       'Invalid color: ' + location,
     )
     let from = trip.from
+    const cameras = cameraGroups(trip, legs.length)
     const list = trip.legs.map((leg, index) => {
       const path = `${location}.legs[${index}]`
+      check(leg.shareCamera === undefined || typeof leg.shareCamera === 'boolean', `Invalid ${path}.shareCamera`)
+      check(index > 0 || !leg.shareCamera, `${path}.shareCamera needs a preceding leg in this trip`)
+      const camera = cameras[index]
+      const historyStart = showPreviousRoute === 'group' ? camera.first
+        : showPreviousRoute && index > 0 ? legs.length - 1 : legs.length
       const to = leg?.to
       const label = `${path} (${from} → ${to})`
       const mode = modes.get(leg.mode)
@@ -223,7 +240,8 @@ export function compile(doc) {
         line: leg.line,
         layer: leg.layer,
         note: localize(leg.note, doc.language),
-        previousRouteId: showPreviousRoute && index > 0 ? legs.length - 1 : null,
+        camera,
+        historyStart,
       }
       cursor = planned.end
       if (to !== trip.from) visited.add(to)

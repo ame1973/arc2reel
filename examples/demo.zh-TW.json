@@ -162,6 +162,7 @@
         {
           "to": "KumamotoPort",
           "mode": "ferry",
+          "shareCamera": true,
           "moveSeconds": 1,
           "holdSeconds": 0.2,
           "line": {
@@ -175,6 +176,7 @@
         },
         {
           "to": "Kumamoto",
+          "shareCamera": true,
           "mode": "car",
           "moveSeconds": 0.7,
           "holdSeconds": 0.5,
@@ -198,5 +200,5 @@
       ]
     }
   ],
-  "showPreviousRoute": true
+  "showPreviousRoute": "group"
 }
