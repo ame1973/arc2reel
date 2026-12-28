@@ -87,6 +87,7 @@ try {
   if (error.code !== 'EEXIST') throw error
   throw new Error(
     'Renderer busy. Wait for the other job or, if it stopped unexpectedly, clear .work/arctoreel after confirming no job is running.',
+    { cause: error },
   )
 }
 let browser, encoder, bundleDir

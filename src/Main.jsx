@@ -1,4 +1,4 @@
-import React, { useState, useLayoutEffect } from 'react'
+import { useState, useLayoutEffect } from 'react'
 import {
   Composition,
   registerRoot,
@@ -47,10 +47,8 @@ function Fonts() {
   return null
 }
 function Frame({ f }) {
-  let l,
-    e,
-    cam,
-    overview = f < introFrames || f >= outroStart
+  const overview = f < introFrames || f >= outroStart
+  let l, e, cam
   if (overview) {
     const closing = f >= outroStart
     const w = wide(
@@ -75,7 +73,7 @@ function Frame({ f }) {
     e = f - l.start
     cam = follow(l, e)
   }
-  let op = overview
+  const op = overview
     ? f >= outroStart
       ? ease((f - outroStart) / 27)
       : 1 - ease((f - (introFrames - 18)) / 18)

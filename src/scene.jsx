@@ -1,4 +1,3 @@
-import React from 'react'
 import * as T from 'three'
 import { config, cities, legs, R } from './trips.mjs'
 import { camera, unit, screen, rad, clamp, ease, mix } from './Globe'
@@ -44,18 +43,23 @@ function offset(cam, x, y) {
   return cam
 }
 function getBounds(cam, samples) {
-  let xs = [],
-    ys = []
-  for (let v of samples) {
-    let [x, y] = screen(v, cam)
+  const xs = []
+  const ys = []
+  for (const sample of samples) {
+    const [x, y] = screen(sample, cam)
     xs.push(x)
     ys.push(y)
   }
-  let L = Math.min(...xs),
-    R = Math.max(...xs),
-    T = Math.min(...ys),
-    B = Math.max(...ys)
-  return { w: R - L, h: B - T, x: (R + L) / 2, y: (B + T) / 2 }
+  const left = Math.min(...xs)
+  const right = Math.max(...xs)
+  const top = Math.min(...ys)
+  const bottom = Math.max(...ys)
+  return {
+    w: right - left,
+    h: bottom - top,
+    x: (right + left) / 2,
+    y: (bottom + top) / 2,
+  }
 }
 export function pose(l, t) {
   const { a, b, samples } = track(l)

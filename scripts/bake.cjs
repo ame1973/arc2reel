@@ -13,7 +13,7 @@ const width = 16384,
   ).coordinates
   let path = '',
     splits = 0
-  for (let line of lines) {
+  for (const line of lines) {
     let last = null
     for (const [lon, lat] of line) {
       const cut = last === null || Math.abs(lon - last) > 180
@@ -27,17 +27,17 @@ const width = 16384,
     }
   }
   console.log('borders', lines.length, 'cuts', splits)
-  let overlay = Buffer.from(
+  const overlay = Buffer.from(
     `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><path d="${path}" stroke="white" fill="none" stroke-opacity=".20" stroke-width="1" stroke-linejoin="round"/></svg>`,
   )
-  let raw = await sharp(process.argv[2] || 'october.jpg')
+  const raw = await sharp(process.argv[2] || 'october.jpg')
     .toColourspace('srgb')
     .resize(width, height, { fit: 'fill', kernel: 'lanczos3' })
     .removeAlpha()
     .raw()
     .toBuffer()
   for (let i = 0; i < raw.length; i += 3) {
-    let gray =
+    const gray =
       (raw[i] * 0.2126 + raw[i + 1] * 0.7152 + raw[i + 2] * 0.0722) * 0.12
     for (let j = i; j < i + 3; j++)
       raw[j] = Math.round(0.88 * (gray + raw[j] * 0.88))

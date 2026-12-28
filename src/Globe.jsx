@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { delayRender, continueRender, cancelRender, staticFile } from 'remotion'
 import * as T from 'three'
 import { config } from './trips.mjs'

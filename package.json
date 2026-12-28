@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "description": "Local 3D travel recaps from an explicit itinerary",
   "scripts": {
+    "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
-    "validate": "npm test && npm run check && npm run check -- examples/round-trip.json",
+    "validate": "npm run lint && npm test && npm run check && npm run check -- examples/round-trip.json",
     "check": "node scripts/run.mjs check",
     "preview": "node scripts/run.mjs preview",
     "render": "node scripts/run.mjs render",
@@ -28,5 +29,10 @@
   "private": true,
   "engines": {
     "node": ">=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.14.0",
+    "globals": "17.14.0"
   }
 }
