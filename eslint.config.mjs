@@ -15,7 +15,7 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['src/**/*.jsx'],
+    files: ['src/**/*.jsx', 'studio/**/*.mjs'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },

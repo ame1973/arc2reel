@@ -4,16 +4,23 @@
 
 請在專案根目錄執行指令。先以 `npm run check` 檢查範例，再用 `npm run check -- private/mytrip.json` 檢查自己的檔案。若只有後者失敗，請對照[行程格式參考](itinerary.zh-TW.md)。
 
+## Studio
+
+若 4173 已被占用，請改用其他連接埠，例如在 POSIX shell 執行 `PORT=4175 npm run studio`，再開啟終端機顯示的網址。請使用 `127.0.0.1`，不要改成 `localhost`。更新專案後請重啟伺服器並重新整理網頁，確保編輯器與渲染 API 的版本一致。
+
+舊版使用 `cities` 或固定總格數的行程已不支援。請以新版範例為基礎，移入地點和路段資料。開車途中若需要搭船，請把兩座碼頭加入地點，分別建立三個路段。
+
 ## 輸入與素材
 
 | 症狀 | 檢查方法 |
 | --- | --- |
 | JSON 解析錯誤 | 使用雙引號，移除結尾逗號和註解。秒數請填數字，不要加引號。 |
-| `Invalid mode` 或 `Unknown destination` | 使用 `flight`、`train` 或 `car`。`to` 要與 `cities` 的鍵相符，而不是填入 `en` 的值。 |
-| `Line must match station pins` | 檢查是否經度在前、行進方向正確、兩端座標吻合。若有 `pin` 請以它為準。原路返回時須反轉頂點順序，並更新渡輪索引。 |
-| `Timeline budget mismatch` | 比較可用和已保留格數。超出時延長影片或縮短停留；若每段都固定時長但仍有剩餘，刪掉其中一個 `frames`，讓該段吸收差額。 |
+| `Invalid mode` 或 `Unknown destination` | 使用 `flight`、`train`、`car`、`ferry` 或 `bicycle`。`to` 填 `places` 中的 ID，不是顯示名稱。 |
+| `Line must match station pins` | 檢查是否經度在前、行進方向正確、兩端座標吻合。若有 `pin` 請以它為準。原路返回時須反轉頂點順序。 |
+| `moveSeconds` 或 `holdSeconds` | 每段都要設定兩者，以 0.1 秒為單位，移動至少 0.1 秒，停留可填 0。 |
 | 找不到地圖或旗幟 | 檢查拼字和大小寫。行程旁若有 `maps/` 目錄，所有地圖都不再從 `assets/` 讀取。請選用已安裝的兩字母旗幟代碼。 |
-| `Invalid frame selection` | 輸入介於 0 和總格數減一之間的整數。範例最後一格的編號為 599。 |
+| `Invalid frame selection` (CLI) | 輸入介於 0 和總格數減一之間的整數。範例最後一格的編號為 599。 |
+| 查無路線 | 確認端點位於道路、車站或碼頭附近。渡輪需要直達航線。可稍後再試、手動輸入或選「使用直線示意」。 |
 
 ## 預覽與渲染
 

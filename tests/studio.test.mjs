@@ -1,0 +1,187 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { compile } from '../src/plan.mjs'
+import { captions, placeName, label, languages, movieTitle } from '../src/languages.mjs'
+import { createStudio, validateJob } from '../scripts/studio.mjs'
+import { choicesFor, directLine, flagNames, refreshLines, removePlace, toStudio } from '../studio/model.mjs'
+
+const demo = JSON.parse(readFileSync(new URL('../examples/demo.json', import.meta.url)))
+
+test('localized demo plans preserve routes and translate captions and metadata', () => {
+  const original = compile(demo)
+  const titles = new Set()
+  for (const language of Object.keys(languages)) {
+    const doc = { ...demo, language }
+    const plan = compile(doc)
+    assert.equal(plan.total, original.total)
+    assert.deepEqual(plan.legs.map((l) => l.end), original.legs.map((l) => l.end))
+    assert.equal(plan.legs[1].note, doc.trips[0].legs[1].note[language])
+    assert.equal(plan.legs.at(-1).title, doc.trips[1].legs.at(-1).title[language])
+    assert.deepEqual(plan.counts, original.counts)
+    assert.ok(captions(language).modes.B)
+    titles.add(movieTitle(doc))
+  }
+  assert.equal(titles.size, 6)
+  assert.equal(placeName({ ...demo, language: 'ja' }, 'Seoul'), 'ソウル')
+  assert.equal(placeName({ ...demo, language: 'fr' }, 'Busan'), 'Busan')
+  assert.equal(label({ en: 'Spring' }, 'es'), 'Spring')
+  assert.equal(label('Original', 'fr'), 'Original')
+})
+
+test('invalid translations cannot reach the composition', () => {
+  const doc = structuredClone(demo)
+  doc.places.Taipei.name.ja = 42
+  assert.throws(() => compile(doc), /Invalid place/)
+  doc.places.Taipei.name.ja = '台北'
+  doc.trips[0].title = { fr: 'Voyage' }
+  assert.throws(() => compile(doc), /title/)
+})
+
+test('preview and render use one itinerary language and the complete timeline', () => {
+  for (const action of ['preview', 'render']) {
+    assert.equal(validateJob({ action, config: demo }), action === 'preview' ? 400 : 600)
+    assert.throws(() => validateJob({ action, config: demo, languages: ['en', 'fr'] }))
+    assert.throws(() => validateJob({ action, config: { ...demo, language: ['fr'] } }))
+  }
+  assert.throws(() => validateJob({ action: 'other', config: demo }))
+  for (const aspectRatio of ['9:16', '4:5', '1:1', '16:9']) {
+    const full = compile({ ...demo, aspectRatio })
+    const draft = compile({ ...demo, aspectRatio, draft: true })
+    assert.equal(draft.width, full.width * 0.4)
+    assert.equal(draft.height, full.height * 0.4)
+    assert.equal(draft.fps, 20)
+    assert.equal(draft.totalFrames / draft.fps, full.totalFrames / full.fps)
+  }
+})
+
+test('preview renders two frames per tenth without changing export timing or job progress totals', () => {
+  for (const fps of [30, 60]) {
+    const config = toStudio({ ...demo, fps })
+    config.trips[0].legs[0].moveSeconds = 0.1
+    config.trips[0].legs[0].holdSeconds = 0
+    const draft = compile({ ...config, draft: true })
+    const full = compile(config)
+    assert.equal(draft.legs[0].move, 2)
+    assert.equal(full.fps, fps)
+    assert.equal(validateJob({ action: 'preview', config }), draft.totalFrames)
+    assert.equal(validateJob({ action: 'render', config }), full.totalFrames)
+    const times = (plan) => plan.legs.map((leg) => [leg.arrive / plan.fps, leg.end / plan.fps])
+    assert.deepEqual(times(draft), times(full))
+  }
+})
+
+test('Studio sums tenths at both output rates', () => {
+  const doc = toStudio(demo)
+  assert.deepEqual(doc, demo)
+  doc.trips = [doc.trips[0]]
+  doc.trips[0].legs = [{ mode: 'flight', to: 'Busan', moveSeconds: 1.7, holdSeconds: 0 }]
+  for (const fps of [30, 60]) {
+    const plan = compile({ ...doc, fps, aspectRatio: '16:9' })
+    assert.deepEqual([plan.width, plan.height], [1920, 1080])
+    assert.equal(plan.totalFrames, 5.7 * fps)
+    assert.equal(plan.legs[0].hold, 0)
+  }
+  doc.trips[0].legs[0].holdSeconds = 60.1
+  assert.equal(compile(doc).totalFrames, 1974)
+  doc.trips[0].legs[0].moveSeconds = 1.25
+  assert.throws(() => compile(doc), /moveSeconds/)
+  assert.throws(() => compile({ ...demo, fps: 25 }), /fps/)
+  assert.throws(() => compile({ ...demo, aspectRatio: '2:1' }), /aspectRatio/)
+})
+
+test('ferry and bicycle legs follow a line, with distinct localized labels', () => {
+  const doc = toStudio(demo)
+  const trip = doc.trips[0]
+  trip.legs[1].mode = 'ferry'
+  trip.legs[2].mode = 'bicycle'
+  directLine(doc, trip, 2)
+  const plan = compile(doc)
+  assert.equal(plan.legs[1].mode, 'B')
+  assert.equal(plan.legs[2].mode, 'V')
+  assert.equal(plan.legs[2].line.coordinates.length, 2)
+  for (const code of Object.keys(languages)) {
+    const { B, V, C } = captions(code).modes
+    assert.ok(B && V && C && new Set([B, V, C]).size === 3)
+  }
+  trip.legs[1].ferry = [0, 1]
+  assert.throws(() => compile(doc), /separate ferry leg/)
+})
+
+test('each trip has its own departure without an implicit transfer or rewritten return', () => {
+  const doc = toStudio(demo)
+  const [first, second] = doc.trips
+  second.from = 'Seoul'
+  assert.equal(choicesFor(doc, second, 0).includes('Seoul'), false)
+  assert.equal(choicesFor(doc, second, 0).includes('Taipei'), true)
+  const plan = compile(doc)
+  assert.equal(first.from, 'Taipei')
+  assert.equal(plan.legs.length, 9)
+  assert.equal(plan.legs[4].a, 'Seoul')
+  assert.equal(plan.legs[4].previousRouteId, null)
+  assert.equal(plan.legs.at(-1).b, 'Taipei')
+  assert.equal(plan.visited.size, 8)
+  assert.doesNotMatch(movieTitle(doc), /from Taipei/)
+  second.from = 'unknown'
+  assert.throws(() => compile(doc), /trips\[1\]\.from/)
+})
+
+test('the editor can remove destinations, replace departures and edit the return leg', () => {
+  const doc = toStudio(demo)
+  const trip = doc.trips[0]
+  assert.ok(choicesFor(doc, trip, 3).includes('Taipei'))
+  assert.ok(!choicesFor(doc, trip, 1, true).includes('Busan'))
+  doc.places.start = structuredClone(doc.places.Taipei)
+  removePlace(doc, 'Taipei', 'start')
+  assert.deepEqual(doc.trips.map((trip) => trip.from), ['start', 'start'])
+  assert.equal(trip.legs.at(-1).to, 'start')
+  removePlace(doc, 'Seoul')
+  assert.ok(!trip.legs.some((leg) => leg.to === 'Seoul'))
+  assert.ok(!Object.hasOwn(doc.places, 'Seoul'))
+  assert.doesNotThrow(() => compile(doc))
+})
+
+test('only editor-generated straight lines follow endpoint changes automatically', () => {
+  const doc = toStudio(demo)
+  const trip = doc.trips[1]
+  const crossing = structuredClone(trip.legs[2].line)
+  assert.equal(crossing.coordinates.length, 2)
+  directLine(doc, trip, 1)
+  doc.places.ShimabaraPort.coordinates = [130.37, 32.74]
+  refreshLines(doc)
+  assert.deepEqual(trip.legs[1].line.coordinates.at(-1), doc.places.ShimabaraPort.coordinates)
+  assert.deepEqual(trip.legs[2].line, crossing)
+  assert.throws(() => compile(doc), /station pins/)
+  directLine(doc, trip, 2)
+  assert.doesNotThrow(() => compile(doc))
+})
+
+test('studio serves only public editor resources and rejects foreign requests', async (t) => {
+  const server = createStudio().listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const base = `http://127.0.0.1:${server.address().port}`
+  const page = await fetch(base)
+  assert.match(await page.text(), /ArcToReel Studio/)
+  for (const path of ['/private/trip.json', '/package.json', '/.work/studio/input.json']) {
+    assert.equal((await fetch(base + path)).status, 404)
+  }
+  const logo = await fetch(base + '/assets/logo.svg')
+  assert.equal(logo.headers.get('content-type'), 'image/svg+xml')
+  const flags = await (await fetch(base + '/flags.json')).json()
+  const names = flagNames(flags.filter((f) => /^[a-z]{2}$/.test(f.code)), 'en')
+  assert.equal(names.fr, 'France')
+  const image = await fetch(base + '/flags/fr.svg')
+  assert.equal(image.headers.get('content-type'), 'image/svg+xml')
+  assert.equal((await fetch(base + '/flags/../../../package.json')).status, 404)
+  const clip = await fetch(base + '/docs/demo-preview.mp4', { headers: { range: 'bytes=0-31' } })
+  assert.equal(clip.status, 206)
+  assert.equal((await clip.arrayBuffer()).byteLength, 32)
+  const submit = (origin) => fetch(base + '/api/jobs', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'render', config: demo, languages: [] }),
+  })
+  assert.equal((await submit('https://example.invalid')).status, 403)
+  assert.equal((await submit(base)).status, 400)
+})

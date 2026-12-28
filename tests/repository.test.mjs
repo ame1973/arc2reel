@@ -20,8 +20,8 @@ const docs = [
 ]
 
 test('source and examples use spaces, LF and a final newline', () => {
-  const files = ['src', 'scripts', 'tests', 'examples'].flatMap((dir) =>
-    filesIn(dir, /\.(mjs|cjs|jsx|json)$/),
+  const files = ['src', 'scripts', 'tests', 'examples', 'studio'].flatMap((dir) =>
+    filesIn(dir, /\.(mjs|cjs|jsx|json|html|css)$/),
   )
   for (const file of files) {
     const text = read(file)

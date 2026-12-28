@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <title>ArcToReel Studio</title>
+  <link rel="stylesheet" href="/studio/style.css">
+  <script type="module" src="/studio/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1><img src="/assets/logo.svg" width="40" height="40" alt="">ArcToReel <span>Studio</span></h1>
+      <div class="tools">
+        <select id="language" aria-label="Language · 語言"></select>
+        <button id="import" data-en="Import JSON" data-zh="匯入 JSON"></button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="save" data-en="Save JSON" data-zh="儲存 JSON"></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="workspace">
+      <div class="heading">
+        <h2 data-en="Trip editor" data-zh="行程編輯"></h2>
+        <select id="template" aria-label="Load template"></select>
+      </div>
+      <div id="summary" aria-live="polite"></div>
+      <nav id="tabs"></nav>
+      <div id="editor"></div>
+      <p id="problem" role="alert"></p>
+      <p class="hint attribution"><span data-en="Optional online lookups:" data-zh="選用線上查詢："></span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · Nominatim · BRouter · Overpass</p>
+    </section>
+    <aside>
+      <div class="screen">
+        <div class="monitor"><span id="caption"></span><span id="format"></span></div>
+        <div id="stage"></div>
+        <button id="preview" data-en="▷ Preview video" data-zh="▷ 預覽影片"></button>
+      </div>
+      <div class="output">
+        <div class="heading"><h3 data-en="Output" data-zh="輸出影片"></h3><span id="resolution"></span></div>
+        <button class="primary" id="render"></button>
+        <progress hidden id="progress" max="1"></progress>
+        <div id="status" role="status"></div>
+        <div id="results"></div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="source">
+    <h2 data-en="Edit itinerary JSON" data-zh="編輯行程 JSON"></h2>
+    <textarea id="raw" aria-label="JSON" spellcheck="false"></textarea>
+    <p id="parseError" role="alert"></p>
+    <div class="tools"><button id="cancel" data-en="Cancel" data-zh="取消"></button><button class="primary" id="apply" data-en="Apply JSON" data-zh="套用 JSON"></button></div>
+  </dialog>
+</body>
+</html>
