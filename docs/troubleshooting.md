@@ -8,7 +8,7 @@ Run commands from the repository root. Start with `npm run check` for the demo, 
 
 If port 4173 is in use, choose another port (for example, `PORT=4175 npm run studio` in a POSIX shell) and open the address printed in the terminal. Use `127.0.0.1`, not `localhost`. After updating the project, restart the server and reload the page so the editor and rendering API use the same version.
 
-Older itineraries with `cities` or frame budgets are not supported. Start from a current example and transfer your places and legs. For a car journey with a ferry crossing, add the ports as places and use three separate legs.
+**Your edits aren’t in the player:** Select **Preview video** after changing the itinerary. The player does not update as you type. Use **Save JSON** before reloading the page.
 
 ## Input and assets
 
@@ -18,7 +18,9 @@ Older itineraries with `cities` or frame budgets are not supported. Start from a
 | `Invalid mode` or `Unknown destination` | Use `flight`, `train`, `car`, `ferry` or `bicycle`. Use a `places` ID for `to`, not the display name. |
 | `Line must match station pins` | Check longitude first, line direction and both endpoints. Use the station `pin` if present. Reverse the vertex order for a return journey. |
 | `moveSeconds` or `holdSeconds` | Set both for each leg in 0.1 s steps. Travel must be at least 0.1 s. Stays can be zero. |
-| Missing map or flag | Check spelling and case. A sibling `maps/` directory disables fallback to `assets/` for all maps. Use an installed two-letter flag code. |
+| Missing map after importing JSON | JSON contains filenames, not images. Check the spelling and case of each filename and the [map folder for Studio or the CLI](itinerary.md#maps). |
+| Missing Sentinel-2 image | Copy the matching PNG to `private/sentinel-2/`, download the image again in Studio or remove the layer. |
+| Missing flag | Choose a country or region in Studio or check the two-letter lowercase `flag` code in your JSON. |
 | `Invalid frame selection` (CLI) | Use integers from 0 to the reported frame count minus one. The last demo frame is 599. |
 | No matching route | Check that endpoints are near roads, stations or ports. Ferries require a direct sailing. Retry later, enter coordinates or use a straight line. |
 

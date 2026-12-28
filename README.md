@@ -48,7 +48,7 @@ The total is the intro, travel, stays and outro added together. To travel by **c
 
 ### Preview and export
 
-- **Preview video** renders the entire film at **20 fps** and 40% of the output width and height. Play or scrub through the MP4 to check timing and labels. The initial player shows a sample until you preview your edits. Studio renders frames in parallel when resources allow and reuses up to eight verified previews per server session. Changing only the export frame rate does not require a new preview.
+- **Preview video** renders the entire film at **20 fps** and 40% of the output width and height. Play or scrub through the MP4 to check timing and labels. The English and Traditional Chinese demos include a sample video. After editing the itinerary, select **Preview video** to see your changes. If you only change the export frame rate, you can reuse the same preview.
 - **Render video** creates and verifies one full-resolution MP4. The default is 1080 × 1920 at 30 fps, H.264 `yuv420p` with silent stereo AAC. Download the movie and credits or find them in `out/studio-<job>-<language>/`.
 - **Save JSON** before reloading. Browser drafts are not saved automatically. Keep the terminal open and run only one preview or render at a time.
 
@@ -105,6 +105,6 @@ Frame numbers start at 0. Omit them for representative stills. To verify a moved
 
 - [Itinerary reference](docs/itinerary.md) — place IDs, translations, route geometry, map layers, timing and distance calculations.
 - [Troubleshooting](docs/troubleshooting.md) — input errors, browser setup, rendering and verification.
-- [Contributing and releases](CONTRIBUTING.md) — development setup, tests, demo previews and version tags.
+- [Contributing](CONTRIBUTING.md) — report a bug, suggest a feature or submit a pull request.
 
 Keep personal routes and unpublished images in `private/`. Before sharing, check the film and metadata and include the relevant `credits.txt` attribution. The original code and examples use the [MIT license](LICENSE). Review the [third-party notices](NOTICE.md), especially the separate **Remotion license**.

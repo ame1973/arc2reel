@@ -9,7 +9,7 @@ Start with [two flights](../examples/round-trip.json) or the full [English](../e
 A **place** is a route endpoint. Use a stable ID as the key in `places`, for example `"station": {"name":"Central Station","flag":"fr","coordinates":[2.35,48.86]}`. A building, attraction, port or town works equally well. Renaming a place does not change its ID. Use the ID, not the display name, in `trip.from` and `leg.to`.
 
 - Coordinates are **[longitude, latitude]** in degrees, within [−180, 180] and [−90, 90]. An optional `pin` overrides the animated endpoint for all adjacent legs, including flights. Distance still uses `coordinates`.
-- Choose a country or region by name and flag in Studio. JSON uses two lowercase letters with a matching SVG in `node_modules/flag-icons/flags/4x3/`.
+- Choose a country or region by name and flag in Studio. In JSON, use the corresponding two-letter lowercase code for `flag`, such as `fr` for France.
 - A **region** groups trips for the counter. The first arrival counts the trip once under its destination’s flag. For a cross-border trip, `trip.region` may specify another visited flag, excluding that trip’s starting point. The overlay fits up to three distinct regions. No separate region list is needed.
 
 ## Trips and legs
@@ -70,7 +70,7 @@ Place `name`, trip and leg `title`, and leg `note` accept a shared string or tra
 
 Use numeric seconds in 0.1 s increments. **Total = intro + all movements + all stays + outro.** In [round-trip.json](../examples/round-trip.json), 2 + 2 × (1 + 0.5) + 2 = 7 s, or 210 frames at 30 fps. There is no fixed total. Studio previews use 20 fps and 40% of each pixel dimension, keeping all movement and stay times unchanged.
 
-[The planner](../src/plan.mjs) adds great-circle distances between places using the Haversine formula and radius 6,371.0088 km. Detours do not increase mileage; adding intermediate stops can. The place counter counts distinct destination IDs, excluding returns to each trip’s own starting point. A starting point can count as a destination on another trip.
+**Distance and place counts:** The film adds the great-circle distances between consecutive stops, not the length of the roads or tracks. Detours only affect the total if you add intermediate stops. Each destination ID counts once. Returning to a trip’s starting point does not count, but the same place can count as a destination on another trip.
 
 ## Sentinel-2 imagery
 
@@ -94,7 +94,11 @@ Studio and the CLI read generated `sentinel-2/<hash>.png` references from `priva
 
 ## Maps
 
-The bundled `earth.jpg` is 4096 × 2048. `korea.jpg` is a 1920 × 2160 regional crop. They work unchanged for all three example files. For a custom itinerary at `private/mytrip.json`, the presence of **`private/maps/` replaces the entire `assets/` map lookup**. Copy every referenced map there, including any bundled maps you still use. The font and flags stay in their original locations.
+All three examples work with the bundled maps. If you add your own images, use the folder for your workflow:
+
+- **Studio:** Put custom maps in `assets/`. Importing JSON does not import images from the same folder as the JSON file.
+- **Command line:** By default, maps come from `assets/`. If a `maps/` folder exists beside your JSON file, the command reads maps from that folder instead. For `private/mytrip.json`, copy all referenced maps into `private/maps/`, including `earth.jpg` and `korea.jpg` if you still use them.
+- **Sentinel-2:** Both workflows read images downloaded by Studio from `private/sentinel-2/`.
 
 Use north-up equirectangular imagery. Reproject Web Mercator or UTM sources first. Use relative paths with ASCII letters, digits, `_` and `-` in each component and lowercase `.jpg`, `.png` or `.webp` extensions.
 
@@ -113,13 +117,3 @@ Example `maps` value for a leg with `"layer": "seoul"` (you must supply `seoul.p
   }
 }
 ```
-
-### Optional: rebuild the global texture
-
-Download the [October global original](../NOTICE.md) as `october.jpg`. This memory-intensive step writes a **new** 16384 × 8192 JPEG in the current directory; it does not change the bundled maps. Move the result into your chosen map directory and reference it as `base`.
-
-```sh
-npm run bake -- october.jpg earth.jpg
-```
-
-[The baking script](../scripts/bake.cjs) scales brightness and saturation by 0.88, overlays white world-atlas 50m borders at 20% opacity and splits lines at longitude jumps over 180°.
