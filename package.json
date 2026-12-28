@@ -8,6 +8,7 @@
     "validate": "npm run lint && npm test && npm run check && npm run check -- examples/demo.zh-TW.json && npm run check -- examples/round-trip.json",
     "check": "node scripts/run.mjs check",
     "preview": "node scripts/run.mjs preview",
+    "preview:docs": "node scripts/demo-previews.mjs",
     "render": "node scripts/run.mjs render",
     "verify": "node scripts/verify.mjs",
     "bake": "node scripts/bake.cjs"
