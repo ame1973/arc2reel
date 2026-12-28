@@ -4,11 +4,15 @@
 
 用一份 JSON 行程，在本機製作直式 3D 旅行回顧。ArcToReel 會繪出航線、沿鐵路和公路移動，並統計到訪次數與累計公里數。地圖、旗幟及字型都從本機載入，不需要地圖 API 金鑰。
 
-**觀看示範影片（20 秒，MP4）：** [繁體中文](docs/demo-preview.zh-TW.mp4) · [English](docs/demo-preview.mp4)
+<p align="center">
+  <video src="docs/demo-preview.zh-TW.mp4" controls muted playsinline preload="metadata" width="324">
+    <img src="docs/demo-preview.zh-TW.webp" width="324" alt="兩趟從台北出發的旅行，沿途搭飛機、坐火車穿越韓國，再搭渡輪橫渡有明海">
+  </video>
+</p>
 
-![繁中示範影片：兩趟行程總覽、飛往釜山、搭火車前往大田、搭渡輪橫渡有明海](docs/demo-preview.zh-TW.jpg)
+[完整影片（MP4，20 秒）](docs/demo-preview.zh-TW.mp4) · [靜態截圖](docs/demo-preview.zh-TW.jpg)
 
-[繁體中文預覽](docs/demo-preview.zh-TW.jpg) · [English preview](docs/demo-preview.jpg) · 地球影像：NASA Earth Observatory (Blue Marble: Next Generation)。[素材出處](NOTICE.zh-TW.md)
+地球影像：NASA Earth Observatory (Blue Marble: Next Generation)。[素材出處](NOTICE.zh-TW.md)
 
 **20 秒示範影片**記錄了兩趟從台北出發的旅行。路線為手繪示意，不能用於導航。
 
@@ -17,7 +21,7 @@
 | 春日韓國 | 台北 → 釜山 → 大田 → 首爾 → 台北 | 搭火車北上，再開車進入首爾。 |
 | 秋遊九州 | 台北 → 長崎 → 熊本 → 台北 | 開車到港口，搭渡輪橫渡有明海，下船後繼續開車。 |
 
-[繁體中文](examples/demo.zh-TW.json)與[英文](examples/demo.json)範例都會輸出 **1080 × 1920、30 fps 的 MP4**（H.264、`yuv420p`），附靜音的立體聲 AAC 音軌。
+輸出為 **1080 × 1920、30 fps 的 MP4**（H.264、`yuv420p`），附靜音的立體聲 AAC 音軌。
 
 ## 試跑範例
 

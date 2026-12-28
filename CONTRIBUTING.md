@@ -27,7 +27,7 @@ Inspect the cover, one frame per transport mode, an arrival and the last frame. 
 
 ### Refresh the README images and videos
 
-After rendering the English demo above, render the Chinese version and build both sets of media. `preview:docs` re-encodes the full videos for web playback, verifies the results and extracts frames 30, 85, 145 and 414. Review the four `docs/demo-preview*` files before committing. If you change the timing, adjust the frame selection in [demo-previews.mjs](scripts/demo-previews.mjs).
+After rendering the English demo above, render the Chinese version and build both sets of media. `preview:docs` re-encodes the full videos for web playback, verifies the results and extracts frames 30, 85, 145 and 414. It also uses FFmpeg’s `libwebp_anim` encoder to create an animated fallback for Markdown viewers that strip the video player. Review the six `docs/demo-preview*` files before committing. If you change the timing, adjust the frame selection in [demo-previews.mjs](scripts/demo-previews.mjs).
 
 ```sh
 npm run render -- examples/demo.zh-TW.json

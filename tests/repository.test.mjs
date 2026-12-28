@@ -36,7 +36,8 @@ test('project guides link to their translation and existing local files', () => 
       ? file.replace(/\.zh-TW\.md$/, '.md')
       : file.replace(/\.md$/, '.zh-TW.md')
     const links = []
-    for (const [, target] of read(file).matchAll(/\]\(([^)#\s]+)[^)]*\)/g)) {
+    const targets = /(?:\]\(|<(?:video|img)\b[^>]*?\bsrc=")([^"\s)#]+)/g
+    for (const [, target] of read(file).matchAll(targets)) {
       if (/^[a-z]+:/i.test(target)) continue
       const path = resolve(root, dirname(file), target)
       assert.ok(existsSync(path), `${file}: broken link to ${target}`)

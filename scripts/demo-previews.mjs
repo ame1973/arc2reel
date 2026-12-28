@@ -46,7 +46,26 @@ for (const suffix of ['', '.zh-TW']) {
     '1',
     `${preview}.jpg`,
   ])
-  for (const ext of ['mp4', 'jpg']) {
+  // Animated fallback for Markdown hosts that strip video players.
+  run('ffmpeg', [
+    '-nostdin',
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    `${preview}.mp4`,
+    '-an',
+    '-vf',
+    'fps=12,scale=324:576:flags=lanczos',
+    '-c:v',
+    'libwebp_anim',
+    '-quality',
+    '74',
+    '-loop',
+    '0',
+    `${preview}.webp`,
+  ])
+  for (const ext of ['mp4', 'jpg', 'webp']) {
     renameSync(`${preview}.${ext}`, `${target}.${ext}`)
   }
 }

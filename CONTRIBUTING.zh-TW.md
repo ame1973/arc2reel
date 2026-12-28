@@ -27,7 +27,7 @@ npm run verify
 
 ### 更新 README 預覽圖與影片
 
-完成上方英文示範影片後，渲染中文版並產生兩套預覽。`preview:docs` 會將完整影片重新編碼成適合網頁播放的版本、驗證輸出，並擷取第 30、85、145、414 格。提交前請檢查四個 `docs/demo-preview*` 檔案。若時間分配有變，請更新 [demo-previews.mjs](scripts/demo-previews.mjs) 的選格設定。
+完成上方英文示範影片後，渲染中文版並產生兩套預覽。`preview:docs` 會將完整影片重新編碼成適合網頁播放的版本、驗證輸出，並擷取第 30、85、145、414 格。腳本也會使用 FFmpeg 的 `libwebp_anim` 編碼器產生動態預覽，供移除影片播放器的 Markdown 閱讀器使用。提交前請檢查六個 `docs/demo-preview*` 檔案。若時間分配有變，請更新 [demo-previews.mjs](scripts/demo-previews.mjs) 的選格設定。
 
 ```sh
 npm run render -- examples/demo.zh-TW.json

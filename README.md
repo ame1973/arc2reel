@@ -4,11 +4,15 @@
 
 Turn a JSON itinerary into a vertical 3D travel recap on your computer. ArcToReel draws flights, follows train and car routes, and counts visits and kilometres. It uses local maps, flags and fonts. No map API key is needed.
 
-**Watch the demo (20 s, MP4):** [English](docs/demo-preview.mp4) · [繁體中文](docs/demo-preview.zh-TW.mp4)
+<p align="center">
+  <video src="docs/demo-preview.mp4" controls muted playsinline preload="metadata" width="324">
+    <img src="docs/demo-preview.webp" width="324" alt="Two trips from Taipei, following flights, a train through Korea and a ferry across the Ariake Sea">
+  </video>
+</p>
 
-![English demo: both trips on the globe, a flight to Busan, a train to Daejeon and a ferry across the Ariake Sea](docs/demo-preview.jpg)
+[Full video (MP4, 20 s)](docs/demo-preview.mp4) · [Still frames](docs/demo-preview.jpg)
 
-[English preview](docs/demo-preview.jpg) · [繁體中文預覽](docs/demo-preview.zh-TW.jpg) · Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation). [Credits](NOTICE.md)
+Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation). [Credits](NOTICE.md)
 
 The **20-second demo** follows two trips from Taipei. The routes are illustrative, not navigation data.
 
@@ -17,7 +21,7 @@ The **20-second demo** follows two trips from Taipei. The routes are illustrativ
 | Korea in spring | Taipei → Busan → Daejeon → Seoul → Taipei | Follow the train north, then drive into Seoul. |
 | Kyushu in autumn | Taipei → Nagasaki → Kumamoto → Taipei | Drive to the port, cross the Ariake Sea by ferry and continue by car. |
 
-Both the [English](examples/demo.json) and [Traditional Chinese](examples/demo.zh-TW.json) examples produce a **1080 × 1920 MP4 at 30 fps** (H.264, `yuv420p`) with a silent stereo AAC track.
+The output is a **1080 × 1920 MP4 at 30 fps** (H.264, `yuv420p`) with a silent stereo AAC track.
 
 ## Try the demo
 
