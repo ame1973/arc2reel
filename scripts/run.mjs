@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import sharp from 'sharp'
+import { frameWriter } from './frame-writer.mjs'
 import { mapFiles, overlayFiles } from './render-assets.mjs'
 import { movieTitle } from '../src/languages.mjs'
 import { compile } from '../src/plan.mjs'
@@ -23,8 +24,10 @@ const out = path.resolve('out', stem)
 const work = path.resolve('.work/arctoreel')
 const pub = path.join(work, 'public')
 const files = mapFiles(config, source)
+let largestMap = 0
 for (const [name, file] of files) {
   const { width, height } = await sharp(file).metadata()
+  largestMap = Math.max(largestMap, width * height)
   if (
     name === config.maps.base
       ? width !== height * 2 || height > 8192
@@ -113,6 +116,12 @@ try {
   }
   const composition = await selectComposition({ ...opts, id: 'ArcToReel' })
   const movie = action === 'render'
+  const draft = movie && config.draft === true
+  // WebGL tabs each retain their own textures. Limit parallelism on small
+  // machines and for projects with large satellite maps.
+  const concurrency = draft && largestMap <= 4096 * 4096
+    ? Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 3), Math.floor(os.freemem() / 2 ** 30)))
+    : 1
   const output = path.join(out, stem + '.mp4')
   let exited,
     expected = 0,
@@ -132,7 +141,7 @@ try {
       '-f',
       'image2pipe',
       '-c:v',
-      'png',
+      draft ? 'mjpeg' : 'png',
       '-i',
       'pipe:0',
       '-f',
@@ -208,22 +217,22 @@ try {
     ...opts,
     composition,
     ...(movie ? {} : { frames: shots }),
-    concurrency: 1,
+    concurrency,
     inputProps: {},
     outputDir: null,
-    imageFormat: 'png',
-    onFrameBuffer: async (buffer, n) => {
-      if (!movie) {
-        fs.writeFileSync(
-          path.join(out, 'frame-' + String(n).padStart(4, '0') + '.png'),
-          buffer,
-        )
-        return
-      }
-      if (failed) throw failed
-      if (n !== expected++) throw Error('Unexpected frame ' + n)
-      if (!encoder.stdin.write(buffer)) await once(encoder.stdin, 'drain')
-    },
+    ...(draft ? { imageFormat: 'jpeg', jpegQuality: 93 } : { imageFormat: 'png' }),
+    onFrameBuffer: movie
+      ? frameWriter(async (buffer) => {
+          if (failed) throw failed
+          if (!encoder.stdin.write(buffer)) await once(encoder.stdin, 'drain')
+          expected++
+        })
+      : (buffer, n) => {
+          fs.writeFileSync(
+            path.join(out, 'frame-' + String(n).padStart(4, '0') + '.png'),
+            buffer,
+          )
+        },
     onStart: () => {},
     onFrameUpdate: (n) => {
       if (n % fps === 0) console.log(n, 'frames')
