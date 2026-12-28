@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { renameSync } from 'node:fs'
 
 // The two demos share one timeline: overview, flight, train, ferry.
-const frames = [30, 85, 145, 414]
+const frames = [30, 85, 145, 420]
 const select = frames.map((frame) => `eq(n,${frame})`).join('+')
 const filter = `select='${select}',scale=432:768:flags=lanczos,tile=4x1:padding=8:color=0x15243b`
 const run = (command, args) => execFileSync(command, args, { stdio: 'inherit' })

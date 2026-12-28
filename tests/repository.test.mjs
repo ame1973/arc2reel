@@ -63,9 +63,10 @@ test('translations share code samples and refer to real npm scripts', () => {
 test('itinerary snippets compile when applied to the demo', () => {
   const guide = read('docs/itinerary.md')
   const snippets = [...guide.matchAll(/```json\n([\s\S]*?)```/g)]
-  const [car, maps] = snippets.map(([, json]) => JSON.parse(json))
+  const [legs, maps] = snippets.map(([, json]) => JSON.parse(json))
   const doc = JSON.parse(read('examples/demo.zh-TW.json'))
-  doc.trips[0].legs[2] = { ...car, layer: 'seoul' }
+  doc.trips[1].legs.splice(1, 3, ...legs)
+  doc.trips[0].legs[2].layer = 'seoul'
   doc.maps = maps
-  assert.deepEqual(compile(doc).legs[2].ferry, [1, 2])
+  assert.deepEqual(compile(doc).legs.slice(5, 8).map((leg) => leg.mode), ['C', 'B', 'C'])
 })

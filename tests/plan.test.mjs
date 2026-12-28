@@ -5,13 +5,10 @@ import { compile, distance, R } from '../src/plan.mjs'
 const demo = (suffix = '') =>
   JSON.parse(readFileSync(new URL(`../examples/demo${suffix}.json`, import.meta.url)))
 
-// Isolate the Korea loop and use a short, fixed budget for timing tests.
+// Isolate the Korea loop.
 function sample() {
   const doc = demo('.zh-TW')
-  doc.seconds = 9
   doc.trips = [doc.trips[0]]
-  doc.trips[0].hold = 13
-  delete doc.regions.jp
   return doc
 }
 
@@ -22,19 +19,31 @@ test('English and Chinese demos animate the same two round trips', () => {
   assert.equal(zh.language, 'zh-TW')
   const plan = compile(en)
   assert.equal(plan.totalFrames, 600)
-  assert.equal(plan.places.size, 5)
-  assert.equal(plan.legs.length, 7)
+  assert.equal(plan.visited.size, 7)
+  assert.equal(plan.legs.length, 9)
   assert.deepEqual(plan.counts, { kr: 1, jp: 1 })
-  assert.deepEqual(plan.legs[5].ferry, [10, 11])
+  assert.deepEqual(plan.legs.slice(5, 8).map((leg) => leg.mode), ['C', 'B', 'C'])
   const timeline = (doc) =>
     compile(doc).legs.map((leg) => ({
       ...leg,
-      a: doc.cities[leg.a],
-      b: doc.cities[leg.b],
+      a: doc.places[leg.a].coordinates,
+      b: doc.places[leg.b].coordinates,
       title: Boolean(leg.title),
       note: Boolean(leg.note),
     }))
   assert.deepEqual(timeline(en), timeline(zh))
+})
+
+test('showPreviousRoute draws only the preceding leg of the same trip', () => {
+  const doc = demo()
+  const previous = (input) => compile(input).legs.map((leg) => leg.previousRouteId)
+  assert.deepEqual(previous(doc), [null, 0, 1, 2, null, 4, 5, 6, 7])
+  const none = Array(9).fill(null)
+  doc.showPreviousRoute = false
+  assert.deepEqual(previous(doc), none)
+  delete doc.showPreviousRoute
+  assert.deepEqual(previous(doc), none)
+  assert.throws(() => compile({ ...doc, showPreviousRoute: 'false' }), /showPreviousRoute/)
 })
 
 test('language is optional but must be supported when specified', () => {
@@ -52,31 +61,33 @@ test('shorter arc across the antimeridian', () => {
 test('homecoming, cumulative distance, holds and exact duration', () => {
   const p = compile(sample())
   assert.deepEqual(p.counts, { kr: 1 })
-  assert.equal(p.places.size, 3)
+  assert.equal(p.visited.size, 3)
   assert.equal(p.legs[0].counts.kr, 0)
   assert.equal(p.legs[0].arrived.kr, 1)
   assert.equal(p.legs[0].start, 60)
-  assert.equal(p.legs.at(-1).end, 210)
-  assert.equal(p.totalFrames, 270)
+  assert.equal(p.legs.at(-1).end, 306)
+  assert.equal(p.totalFrames, 366)
   assert.equal(p.total, p.legs.at(-1).km + p.legs.at(-1).d)
   for (const [i, l] of p.legs.entries()) {
     assert.equal(l.arrive + l.hold, l.end)
     if (i > 0) assert.equal(l.start, p.legs[i - 1].end)
   }
 })
-test('same city on two trips counts once, region twice', () => {
+test('same place on two trips counts once, region twice', () => {
   const d = sample()
-  d.seconds = 18
   d.trips.push(structuredClone(d.trips[0]))
   const p = compile(d)
-  assert.equal(p.places.size, 3)
+  assert.equal(p.visited.size, 3)
   assert.equal(p.counts.kr, 2)
 })
-test('mixed explicit timing and proportional movement', () => {
+test('changing a leg only shifts later start times', () => {
   const d = sample()
-  d.trips[0].legs[1].frames = 22
+  const before = compile(d)
+  d.trips[0].legs[1].moveSeconds = 0.7
   const p = compile(d)
-  assert.equal(p.legs[1].move, 22)
+  assert.equal(p.legs[1].move, 21)
+  assert.equal(p.totalFrames, before.totalFrames - 21)
+  assert.equal(p.legs[2].move, before.legs[2].move)
   assert.equal(p.legs.at(-1).end, p.outroStart)
 })
 test('transport is explicit and ground lines are required', () => {
@@ -86,35 +97,33 @@ test('transport is explicit and ground lines are required', () => {
     assert.throws(() => compile(d))
   }
 })
-test('bad station pins and out-of-range ferry indices are rejected', () => {
+test('bad station pins and mixed transport are rejected', () => {
   const d = sample()
   d.trips[0].legs[2].ferry = [1, 3]
-  assert.deepEqual(compile(d).legs[2].ferry, [1, 3])
-  d.trips[0].legs[2].ferry = [1, 200]
   assert.throws(() => compile(d), /ferry/)
   delete d.trips[0].legs[2].ferry
-  d.cities['大田'].pin = [0, 0]
+  d.places.Daejeon.pin = [0, 0]
   assert.throws(() => compile(d), /pins/)
 })
-test('open trip, missing layer, impossible budget', () => {
+test('open trips are allowed, missing layers and times are not', () => {
   const a = sample()
   a.trips[0].legs.pop()
-  assert.throws(() => compile(a), /return home/)
+  assert.equal(compile(a).legs.at(-1).b, 'Seoul')
   const b = sample()
   b.trips[0].legs[1].layer = 'missing'
   assert.throws(() => compile(b), /layer/)
   const c = sample()
-  c.seconds = 5
-  assert.throws(() => compile(c), /budget/)
+  delete c.trips[0].legs[0].moveSeconds
+  assert.throws(() => compile(c), /moveSeconds/)
 })
-test('a detour changes the line but not city-to-city kilometres', () => {
+test('a detour changes the line but not place-to-place kilometres', () => {
   const d = sample(),
     km = compile(d).total
   d.trips[0].legs[1].line.coordinates.splice(2, 0, [129.4, 35.54])
   assert.equal(compile(d).total, km)
 })
 
-test('round trip uses default holds and splits the free frames evenly', () => {
+test('round trip uses explicit movement and arrival times', () => {
   const doc = JSON.parse(
     readFileSync(new URL('../examples/round-trip.json', import.meta.url)),
   )
@@ -125,23 +134,25 @@ test('round trip uses default holds and splits the free frames evenly', () => {
   assert.equal(plan.legs[1].end, plan.outroStart)
 })
 
-test('explicit frames must exactly fill the available budget', () => {
+test('a cross-border trip can count any visited destination region', () => {
   const doc = sample()
-  const legs = doc.trips[0].legs
-  for (const leg of legs) leg.frames = 24
-  assert.throws(() => compile(doc), /150 frames available, 148 reserved/)
-  legs[0].hold = 15
-  assert.equal(compile(doc).legs[3].end, 210)
+  const trip = doc.trips[0]
+  trip.legs.at(-1).to = 'Nagasaki'
+  assert.deepEqual(compile(doc).counts, { kr: 1 })
+  trip.region = 'jp'
+  assert.deepEqual(compile(doc).counts, { jp: 1 })
+  trip.region = 'fr'
+  assert.throws(() => compile(doc), /region/)
 })
 
 test('reject malformed documents before rendering', () => {
   for (const [field, value] of [
-    ['cities', null],
-    ['regions', []],
-    ['seconds', '9'],
+    ['places', null],
+    ['year', '2026'],
+    ['intro', '9'],
     ['intro', 0.9],
     ['outro', 1],
-    ['seconds', 61],
+    ['outro', 2.01],
     ['overview', [31, 125]],
   ]) {
     assert.throws(
@@ -161,7 +172,9 @@ test('invalid leg fields identify the offending trip and leg', () => {
     { note: {} },
     { title: 12 },
     { ferry: '12' },
-    { hold: 0 },
+    { holdSeconds: -0.1 },
+    { moveSeconds: 0 },
+    { holdSeconds: 0.05 },
   ]) {
     const doc = sample()
     Object.assign(doc.trips[0].legs[2], patch)

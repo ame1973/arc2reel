@@ -3,11 +3,13 @@ import { compile } from './plan.mjs'
 export { config }
 export { R } from './plan.mjs'
 export const {
-  cities,
+  fps,
+  width,
+  height,
   counts,
   legs,
   trips,
-  places,
+  visited,
   total,
   palette,
   introFrames,

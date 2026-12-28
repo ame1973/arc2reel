@@ -10,11 +10,12 @@ import {
   cancelRender,
 } from 'remotion'
 import { Globe, ease } from './Globe'
-import { fps } from './plan.mjs'
 import {
+  fps,
+  width,
+  height,
   legs,
   trips,
-  config,
   introFrames,
   outroFrames,
   outroStart,
@@ -31,6 +32,7 @@ import {
   travel,
 } from './scene'
 import { Head, Foot, Cover, Shade } from './Graphics'
+const rate = fps / 30
 let loaded
 function Fonts() {
   const [handle] = useState(() => delayRender('Noto Sans TC'))
@@ -53,19 +55,19 @@ function Frame({ f }) {
     const closing = f >= outroStart
     const w = wide(
       closing
-        ? ease((f - outroStart) / (outroFrames + 30))
+        ? ease((f - outroStart) / (outroFrames + 30 * rate))
         : 1 - ease(f / introFrames),
     )
     const t = closing
-      ? 1 - ease((f - outroStart) / 38)
-      : ease((f - (introFrames - 22)) / 22)
+      ? 1 - ease((f - outroStart) / (38 * rate))
+      : ease((f - (introFrames - 22 * rate)) / (22 * rate))
     cam =
       t === 0
         ? w
         : transition(
             w,
             pose(closing ? legs.at(-1) : legs[0], closing ? 1 : 0),
-            point(config.home),
+            point(closing ? legs.at(-1).b : legs[0].a),
             t,
           )
   } else {
@@ -75,12 +77,18 @@ function Frame({ f }) {
   }
   const op = overview
     ? f >= outroStart
-      ? ease((f - outroStart) / 27)
-      : 1 - ease((f - (introFrames - 18)) / 18)
+      ? ease((f - outroStart) / (27 * rate))
+      : 1 - ease((f - (introFrames - 18 * rate)) / (18 * rate))
     : 1
   return (
     <AbsoluteFill
       style={{
+        // Keep the original safe area centred; the globe fills the wider viewport.
+        width: 1080,
+        height: 1920,
+        left: (width - 1080) / 2,
+        top: (height - 1920) / 2,
+        transform: `scale(${height / 1920})`,
         background: '#030c20',
         color: 'white',
         fontFamily: '"Noto Sans TC"',
@@ -108,9 +116,9 @@ function Frame({ f }) {
             }
             themeOpacity={
               l.index > 0 && legs[l.id - 1].title !== l.title
-                ? ease(e / 4)
+                ? ease(e / (4 * rate))
                 : legs[l.id + 1]?.i === l.i && legs[l.id + 1].title !== l.title
-                  ? ease((l.move + l.hold - e) / 4)
+                  ? ease((l.move + l.hold - e) / (4 * rate))
                   : 1
             }
           />
@@ -124,8 +132,8 @@ const Film = () => <Frame f={useCurrentFrame()} />
 registerRoot(() => (
   <Composition
     fps={fps}
-    width={1080}
-    height={1920}
+    width={width}
+    height={height}
     id="ArcToReel"
     component={Film}
     durationInFrames={totalFrames}

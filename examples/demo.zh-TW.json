@@ -1,36 +1,82 @@
 {
   "language": "zh-TW",
   "year": 2025,
-  "home": "台北",
   "overview": [126, 31],
-  "seconds": 20,
   "intro": 2,
   "outro": 2,
-  "regions": { "kr": "韓國", "jp": "日本" },
   "credits": "地球影像：NASA Earth Observatory (Blue Marble: Next Generation)",
   "maps": {
     "base": "earth.jpg",
-    "detail": { "file": "korea.jpg", "bounds": [124, 32, 132, 41] }
+    "detail": {
+      "file": "korea.jpg",
+      "bounds": [
+        124,
+        32,
+        132,
+        41
+      ]
+    }
   },
-  "cities": {
-    "台北": { "en": "Taipei", "flag": "tw", "coordinates": [121.5654, 25.033] },
-    "釜山": { "en": "Busan", "flag": "kr", "coordinates": [129.0756, 35.1796] },
-    "大田": { "en": "Daejeon", "flag": "kr", "coordinates": [127.3845, 36.3504] },
-    "長崎": { "en": "Nagasaki", "flag": "jp", "coordinates": [129.8737, 32.7503] },
-    "熊本": { "en": "Kumamoto", "flag": "jp", "coordinates": [130.7079, 32.8031] },
-    "首爾": { "en": "Seoul", "flag": "kr", "coordinates": [126.978, 37.5665] }
+  "fps": 30,
+  "aspectRatio": "9:16",
+  "places": {
+    "Taipei": {
+      "name": "台北",
+      "flag": "tw",
+      "coordinates": [121.5654, 25.033]
+    },
+    "Busan": {
+      "name": "釜山",
+      "flag": "kr",
+      "coordinates": [129.0756, 35.1796]
+    },
+    "Daejeon": {
+      "name": "大田",
+      "flag": "kr",
+      "coordinates": [127.3845, 36.3504]
+    },
+    "Nagasaki": {
+      "name": "長崎",
+      "flag": "jp",
+      "coordinates": [129.8737, 32.7503]
+    },
+    "Kumamoto": {
+      "name": "熊本",
+      "flag": "jp",
+      "coordinates": [130.7079, 32.8031]
+    },
+    "Seoul": {
+      "name": "首爾",
+      "flag": "kr",
+      "coordinates": [126.978, 37.5665]
+    },
+    "ShimabaraPort": {
+      "name": "島原港",
+      "flag": "jp",
+      "coordinates": [130.375, 32.744]
+    },
+    "KumamotoPort": {
+      "name": "熊本港",
+      "flag": "jp",
+      "coordinates": [130.586, 32.761]
+    }
   },
   "trips": [
     {
+      "from": "Taipei",
       "dates": "04.10 – 04.15",
       "title": "春日韓國",
-      "region": "kr",
       "color": "#19ad95",
-      "hold": 18,
       "legs": [
-        { "to": "釜山", "mode": "flight", "arc": 0.18 },
         {
-          "to": "大田",
+          "to": "Busan",
+          "mode": "flight",
+          "arc": 0.18,
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6
+        },
+        {
+          "to": "Daejeon",
           "mode": "train",
           "note": "京釜線",
           "line": {
@@ -47,10 +93,12 @@
               [127.59, 36.29],
               [127.3845, 36.3504]
             ]
-          }
+          },
+          "moveSeconds": 1.4,
+          "holdSeconds": 0.6
         },
         {
-          "to": "首爾",
+          "to": "Seoul",
           "mode": "car",
           "note": "一路向北",
           "line": {
@@ -65,25 +113,35 @@
               [127.06, 37.41],
               [126.978, 37.5665]
             ]
-          }
+          },
+          "moveSeconds": 1.2,
+          "holdSeconds": 0.6
         },
-        { "to": "台北", "mode": "flight" }
+        {
+          "to": "Taipei",
+          "mode": "flight",
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6
+        }
       ]
     },
     {
+      "from": "Taipei",
       "dates": "10.18 – 10.22",
       "title": "秋遊九州",
-      "region": "jp",
       "color": "#e06c38",
-      "hold": 18,
       "legs": [
-        { "to": "長崎", "mode": "flight" },
         {
-          "to": "熊本",
+          "to": "Nagasaki",
+          "mode": "flight",
+          "moveSeconds": 1.5,
+          "holdSeconds": 0.6
+        },
+        {
+          "to": "ShimabaraPort",
           "mode": "car",
-          "note": "橫渡有明海",
-          "frames": 84,
-          "hold": 24,
+          "moveSeconds": 1,
+          "holdSeconds": 0.2,
           "line": {
             "type": "LineString",
             "coordinates": [
@@ -97,17 +155,48 @@
               [130.333, 32.844],
               [130.363, 32.801],
               [130.37, 32.766],
+              [130.375, 32.744]
+            ]
+          }
+        },
+        {
+          "to": "KumamotoPort",
+          "mode": "ferry",
+          "moveSeconds": 1,
+          "holdSeconds": 0.2,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
               [130.375, 32.744],
+              [130.586, 32.761]
+            ]
+          },
+          "note": "橫渡有明海"
+        },
+        {
+          "to": "Kumamoto",
+          "mode": "car",
+          "moveSeconds": 0.7,
+          "holdSeconds": 0.5,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
               [130.586, 32.761],
               [130.625, 32.763],
               [130.671, 32.779],
               [130.7079, 32.8031]
             ]
-          },
-          "ferry": [10, 11]
+          }
         },
-        { "to": "台北", "mode": "flight", "title": "回到台北" }
+        {
+          "to": "Taipei",
+          "mode": "flight",
+          "title": "回到台北",
+          "moveSeconds": 1.5,
+          "holdSeconds": 0.6
+        }
       ]
     }
-  ]
+  ],
+  "showPreviousRoute": true
 }

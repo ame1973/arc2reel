@@ -1,10 +1,31 @@
-export const fps = 30
+import { isLanguage, isLabel, label as localize, languages } from './languages.mjs'
+
+// Two frames per 0.1 s timing step, independent of the final export rate.
+export const previewFps = 20
+export const formats = {
+  '9:16': [1080, 1920],
+  '4:5': [1080, 1350],
+  '1:1': [1080, 1080],
+  '16:9': [1920, 1080],
+}
+
+// Timings in Studio are decimal seconds. Convert each value once, before summing.
+function secondsToFrames(seconds, fps, field, min = 0) {
+  check(
+    Number.isSafeInteger(seconds * 10) && typeof seconds === 'number' &&
+      seconds >= min && Number.isSafeInteger(Math.round(seconds * fps)),
+    `${field}: expected a duration of at least ${min}s in 0.1s steps`,
+  )
+  return Math.round(seconds * fps)
+}
 export const R = 6371.0088 // Mean Earth radius in kilometres
 const rad = Math.PI / 180
 const modes = new Map([
   ['flight', 'F'],
   ['car', 'C'],
   ['train', 'T'],
+  ['ferry', 'B'],
+  ['bicycle', 'V'],
 ])
 
 // Haversine distance between [longitude, latitude] pairs in degrees.
@@ -59,23 +80,15 @@ function checkMaps(maps) {
   }
 }
 
-function readCities(input) {
-  check(isObject(input), 'Expected cities to be an object')
-  const cities = Object.create(null)
-  for (const [key, city] of Object.entries(input)) {
+function checkPlaces(places) {
+  check(isObject(places), 'Expected places to be an object')
+  for (const [key, place] of Object.entries(places)) {
     check(
-      name(key) &&
-        name(city?.en) &&
-        flag(city.flag) &&
-        coord(city.coordinates) &&
-        (city.pin == null || coord(city.pin)),
-      'Invalid city: ' + key,
+      name(key) && isLabel(place?.name) && flag(place.flag) &&
+        coord(place.coordinates) && (place.pin == null || coord(place.pin)),
+      'Invalid place: ' + key,
     )
-    // The renderer uses [English label, latitude, longitude, flag].
-    const [lon, lat] = city.coordinates
-    cities[key] = [city.en, lat, lon, city.flag]
   }
-  return cities
 }
 
 function checkRoute(leg, from, to, label) {
@@ -88,7 +101,8 @@ function checkRoute(leg, from, to, label) {
       leg.line?.type === 'LineString' &&
         Array.isArray(points) &&
         points.length >= 2 &&
-        points.every(coord),
+        points.every(coord) &&
+        points.some((point) => distance(points[0], point) > 0),
       'Missing or invalid LineString: ' + label,
     )
     check(
@@ -97,134 +111,78 @@ function checkRoute(leg, from, to, label) {
     )
   }
 
-  const { ferry } = leg
-  if (ferry != null) {
-    check(
-      leg.mode === 'car' &&
-        Array.isArray(ferry) &&
-        ferry.length === 2 &&
-        ferry.every(Number.isInteger) &&
-        ferry[0] >= 0 &&
-        ferry[0] < ferry[1] &&
-        ferry[1] < leg.line.coordinates.length,
-      'Invalid ferry indices: ' + label,
-    )
-  }
-}
-
-function timeLegs(legs, start, end) {
-  const free = legs.filter((leg) => leg.move == null)
-  const minimum = 10
-  const reserve = legs.reduce(
-    (sum, leg) => sum + leg.hold + (leg.move ?? minimum),
-    0,
-  )
-  const remaining = end - start - reserve
-  check(
-    remaining >= 0 && (free.length || remaining === 0),
-    `Timeline budget mismatch: ${end - start} frames available, ${reserve} reserved. Adjust seconds or remove explicit frames.`,
-  )
-  const weight = (leg) => Math.sqrt(leg.d) * (leg.mode === 'F' ? 1 : 2.2)
-  const sum = free.reduce((total, leg) => total + weight(leg), 0)
-  let part = 0
-  let used = 0
-  let frame = start
-  for (const leg of legs) {
-    if (leg.move == null) {
-      // Round cumulative proportions so the final frame is exact.
-      part += (remaining * weight(leg)) / sum
-      leg.move = minimum + Math.round(part) - used
-      used = Math.round(part)
-    }
-    leg.cameraMove ??= leg.move
-    leg.start = frame
-    leg.arrive = frame + leg.move
-    leg.end = leg.arrive + leg.hold
-    frame = leg.end
-  }
-  check(frame === end, 'Frame rounding error')
-}
-
-function duration(seconds, field, minimum) {
-  const frames = Math.round(fps * seconds)
-  check(
-    Number.isFinite(seconds) && frames >= minimum && frames <= 60 * fps,
-    `Invalid ${field}: expected seconds rounding to ${minimum}–${60 * fps} frames`,
-  )
-  return frames
+  check(!Object.hasOwn(leg, 'ferry'), 'Use a separate ferry leg: ' + label)
 }
 
 // Compile JSON into a frame plan shared by the CLI and the browser bundle.
 export function compile(doc) {
   check(isObject(doc), 'Expected an itinerary object')
-  const { home, regions, maps } = doc
-  const introFrames = duration(doc.intro, 'intro', 30)
-  const outroFrames = duration(doc.outro, 'outro', 38)
-  const totalFrames = duration(doc.seconds, 'seconds', 1)
-  const outroStart = totalFrames - outroFrames
+  const { places, maps } = doc
+  const { showPreviousRoute = false } = doc
+  check(typeof showPreviousRoute === 'boolean', 'Invalid showPreviousRoute')
+  const outputFps = doc.fps ?? 30
+  const ratio = doc.aspectRatio ?? '9:16'
+  check(outputFps === 30 || outputFps === 60, 'Expected 30 or 60 fps')
+  const fps = doc.draft === true ? previewFps : outputFps
+  check(typeof ratio === 'string' && Object.hasOwn(formats, ratio), 'Invalid aspectRatio')
+  // All supported dimensions remain even at 40% for H.264 previews.
+  const [width, height] = formats[ratio].map((n) => doc.draft === true ? n * 0.4 : n)
+  const introFrames = secondsToFrames(doc.intro, fps, 'intro', 1)
+  const outroFrames = secondsToFrames(doc.outro, fps, 'outro', 1.3)
+  let cursor = introFrames
   check(positive(doc.year), 'Invalid year')
   check(
-    doc.language == null || ['en', 'zh-TW'].includes(doc.language),
-    'Invalid language: use en or zh-TW',
+    doc.language == null || isLanguage(doc.language),
+    'Invalid language: use ' + Object.keys(languages).join(', '),
   )
   check(coord(doc.overview), 'Invalid overview: expected [longitude, latitude]')
   check(name(doc.credits), 'Missing credits')
   checkMaps(maps)
-  check(isObject(regions), 'Expected regions to be an object')
-  const codes = Object.keys(regions)
-  check(
-    codes.length >= 1 &&
-      codes.length <= 3 &&
-      codes.every((code) => flag(code) && name(regions[code])),
-    'Use 1–3 regions with two-letter flags',
-  )
-  const counts = Object.fromEntries(codes.map((code) => [code, 0]))
-  const cities = readCities(doc.cities)
-  check(name(home) && cities[home], 'Missing or unknown home city')
+  checkPlaces(places)
+  const known = (id) => name(id) && Object.hasOwn(places, id)
   check(Array.isArray(doc.trips) && doc.trips.length > 0, 'Missing trips')
-  const pin = (key) => doc.cities[key].pin ?? doc.cities[key].coordinates
+  const regions = doc.trips.map((trip, i) => {
+    check(Array.isArray(trip?.legs) && trip.legs.length, `Expected stops in trips[${i}]`)
+    check(known(trip.from), `Unknown departure: trips[${i}].from`)
+    const codes = trip.legs.map((leg, index) => {
+      check(known(leg?.to), `Unknown destination: trips[${i}].legs[${index}]`)
+      return places[leg.to].flag
+    })
+    const code = trip.region ?? codes[0]
+    check(trip.region == null || trip.legs.some((leg) => leg.to !== trip.from && places[leg.to].flag === code), `Unknown region: trips[${i}]`)
+    return code
+  })
+  const counts = Object.fromEntries(regions.map((code) => [code, 0]))
+  check(Object.keys(counts).length <= 3, 'At most three trip regions fit on the cover')
+  const pin = (key) => places[key].pin ?? places[key].coordinates
   const legs = []
-  const places = new Set()
+  const visited = new Set()
   let km = 0
 
   const trips = doc.trips.map((trip, i) => {
     const location = `trips[${i}]`
     check(isObject(trip), 'Invalid trip: ' + location)
-    const { title, dates, region, color } = trip
-    check(name(title) && name(dates), 'Missing title or dates: ' + location)
-    check(codes.includes(region), 'Unknown region: ' + location)
+    const { dates, color } = trip
+    const region = regions[i]
+    const title = localize(trip.title, doc.language)
+    check(isLabel(trip.title) && name(dates), 'Missing title or dates: ' + location)
     check(
       name(color) && /^#[\da-f]{6}$/i.test(color),
       'Invalid color: ' + location,
     )
-    check(trip.hold == null || positive(trip.hold), 'Invalid hold: ' + location)
-    check(
-      Array.isArray(trip.legs) &&
-        trip.legs.length >= 2 &&
-        trip.legs.at(-1)?.to === home,
-      'Each trip must return home: ' + location,
-    )
-    let from = home
+    let from = trip.from
     const list = trip.legs.map((leg, index) => {
       const path = `${location}.legs[${index}]`
       const to = leg?.to
-      check(name(to) && cities[to], 'Unknown destination: ' + path)
       const label = `${path} (${from} → ${to})`
       const mode = modes.get(leg.mode)
       check(mode, 'Invalid mode: ' + label)
+      check(from !== to, 'Invalid stop: ' + label)
+      const move = secondsToFrames(leg.moveSeconds, fps, `${path}.moveSeconds`, 0.1)
+      const hold = secondsToFrames(leg.holdSeconds, fps, `${path}.holdSeconds`)
       check(
-        from !== to && (to !== home || index === trip.legs.length - 1),
-        'Invalid stop: ' + label,
-      )
-      const hold = leg.hold ?? trip.hold ?? 15
-      check(
-        positive(hold) &&
-          [leg.frames, leg.cameraFrames].every((n) => n == null || positive(n)),
-        'Invalid timing: ' + label,
-      )
-      check(
-        (leg.title == null || name(leg.title)) &&
-          (leg.note == null || typeof leg.note === 'string'),
+        (leg.title == null || isLabel(leg.title)) &&
+          (leg.note == null || leg.note === '' || isLabel(leg.note)),
         'Invalid title or note: ' + label,
       )
       check(
@@ -232,7 +190,7 @@ export function compile(doc) {
           (name(leg.layer) && Object.hasOwn(maps.layers ?? {}, leg.layer)),
         'Unknown layer: ' + label,
       )
-      const d = distance(doc.cities[from].coordinates, doc.cities[to].coordinates)
+      const d = distance(places[from].coordinates, places[to].coordinates)
       check(
         d > 0 && distance(pin(from), pin(to)) > 0,
         'Identical locations: ' + label,
@@ -253,33 +211,40 @@ export function compile(doc) {
         km,
         dates,
         color,
-        title: leg.title ?? title,
+        title: localize(leg.title, doc.language) ?? title,
         counts: before,
         arrived: { ...counts },
         hold,
-        move: leg.frames,
-        cameraMove: leg.cameraFrames,
+        move,
+        start: cursor,
+        arrive: cursor + move,
+        end: cursor + move + hold,
         arc: leg.arc ?? 0.15,
         line: leg.line,
         layer: leg.layer,
-        note: leg.note,
-        ferry: leg.ferry,
+        note: localize(leg.note, doc.language),
+        previousRouteId: showPreviousRoute && index > 0 ? legs.length - 1 : null,
       }
-      if (to !== home) places.add(to)
+      cursor = planned.end
+      if (to !== trip.from) visited.add(to)
       km += d
       legs.push(planned)
       from = to
       return planned
     })
-    return { title, dates, region, color, list }
+    return { from: trip.from, title, dates, region, color, list }
   })
-  timeLegs(legs, introFrames, outroStart)
+  const outroStart = cursor
+  const totalFrames = cursor + outroFrames
+  check(Number.isSafeInteger(totalFrames), 'Invalid duration')
   return {
-    cities,
+    fps,
+    width,
+    height,
     counts,
     legs,
     trips,
-    places,
+    visited,
     total: km,
     palette: trips.map((trip) => trip.color),
     introFrames,

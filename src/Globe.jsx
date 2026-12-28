@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { delayRender, continueRender, cancelRender, staticFile } from 'remotion'
 import * as T from 'three'
-import { config } from './trips.mjs'
+import { config, width, height } from './trips.mjs'
+const viewport = 1920 * width / height
 const clusters = config.maps.layers ?? {}
 export const rad = Math.PI / 180
 export const unit = (lon, lat) =>
@@ -123,7 +124,7 @@ async function build(canvas) {
     antialias: false,
     powerPreference: 'high-performance',
   })
-  renderer.setSize(1080, 1920, false)
+  renderer.setSize(width, height, false)
   const scene = new T.Scene()
   const sky = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -317,6 +318,11 @@ async function build(canvas) {
       ])
       if (last === sig) return
       last = sig
+      // Expand the frustum symmetrically without moving the projected route.
+      if (viewport !== 1080) {
+        cam = cam.clone()
+        cam.setViewOffset(viewport, 1920, cam.view.offsetX, cam.view.offsetY, viewport, 1920)
+      }
       visibleSphere(cam)
       if (region && region !== loaded) await updateRegion(region)
       extra.weight.value = region ? weight : 0
@@ -359,9 +365,9 @@ export function Globe({ cam }) {
   return (
     <canvas
       ref={canvas}
-      width={1080}
-      height={1920}
-      style={{ position: 'absolute', inset: 0 }}
+      width={width}
+      height={height}
+      style={{ position: 'absolute', width: viewport, height: 1920, left: (1080 - viewport) / 2 }}
     />
   )
 }

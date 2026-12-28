@@ -5,7 +5,8 @@ import { once } from 'node:events'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import sharp from 'sharp'
-import { compile, fps } from '../src/plan.mjs'
+import { movieTitle } from '../src/languages.mjs'
+import { compile } from '../src/plan.mjs'
 const require = createRequire(import.meta.url)
 const [action, source = 'examples/demo.json', ...requested] =
   process.argv.slice(2)
@@ -13,7 +14,7 @@ if (!['check', 'preview', 'render'].includes(action))
   throw Error('Use check, preview or render')
 const config = JSON.parse(fs.readFileSync(source, 'utf8'))
 const plan = compile(config)
-const { legs, places, total, totalFrames, introFrames, counts } = plan
+const { legs, visited, total, totalFrames, introFrames, counts, fps, width, height } = plan
 const stem = path.parse(source).name
 if (!/^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(stem))
   throw Error('Use a simple filename without spaces')
@@ -44,7 +45,7 @@ for (const name of [
 }
 for (const flag of [
   ...Object.keys(counts),
-  ...Object.values(config.cities).map((c) => c.flag),
+  ...Object.values(config.places).map((c) => c.flag),
 ])
   files.set(
     flag + '.svg',
@@ -54,12 +55,13 @@ files.set('NotoSansTC.ttf', path.resolve('assets/NotoSansTC.ttf'))
 for (const f of files.values()) fs.accessSync(f, fs.constants.R_OK)
 console.log({
   trips: config.trips.length,
-  places: places.size,
+  places: visited.size,
   legs: legs.length,
   km: total,
   counts,
   frames: totalFrames,
   seconds: totalFrames / fps,
+  fps, width, height,
 })
 if (action === 'check') process.exit(0)
 const shots = [
@@ -68,13 +70,10 @@ const shots = [
       ? requested.map(Number)
       : [
           Math.floor(introFrames / 2),
-          ...['F', 'T', 'C']
+          ...['F', 'T', 'C', 'B', 'V']
             .map((mode) => legs.find((l) => l.mode === mode))
             .filter(Boolean)
             .map((l) => l.start + Math.floor(l.move / 2)),
-          ...legs
-            .filter((leg) => leg.ferry)
-            .map((leg) => leg.start + Math.floor(leg.move * 0.55)),
           legs[0].arrive + Math.floor(legs[0].hold * 0.4),
           totalFrames - 1,
         ],
@@ -168,7 +167,7 @@ try {
       '-filter_threads',
       '2',
       '-vf',
-      'scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
+      `scale=${width}:${height}:flags=lanczos+accurate_rnd+full_chroma_int:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1`,
       '-r',
       String(fps),
       '-c:v',
@@ -176,19 +175,19 @@ try {
       '-threads:v',
       '3',
       '-preset',
-      'medium',
+      config.draft ? 'veryfast' : 'medium',
       '-crf',
-      '16',
+      config.draft ? '24' : '16',
       '-maxrate',
       '34M',
       '-bufsize',
       '60M',
       '-g',
-      '60',
+      String(2 * fps),
       '-profile:v',
       'high',
       '-level:v',
-      '4.1',
+      fps === 60 ? '4.2' : '4.1',
       '-pix_fmt',
       'yuv420p',
       '-colorspace',
@@ -208,9 +207,7 @@ try {
       '-b:a',
       '128k',
       '-metadata',
-      config.language === 'en'
-        ? `title=My ${config.year} travels from ${config.cities[config.home].en}`
-        : `title=我的 ${config.year} 飛了 ${config.trips.length} 趟`,
+      'title=' + movieTitle(config),
       '-metadata',
       'comment=' + config.credits,
       '-movflags',
@@ -248,7 +245,7 @@ try {
     },
     onStart: () => {},
     onFrameUpdate: (n) => {
-      if (n % 30 === 0) console.log(n, 'frames')
+      if (n % fps === 0) console.log(n, 'frames')
     },
   })
   if (movie) {

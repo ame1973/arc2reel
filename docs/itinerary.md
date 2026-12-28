@@ -4,73 +4,62 @@
 
 Start with [two flights](../examples/round-trip.json) or the full [English](../examples/demo.json) or [Traditional Chinese](../examples/demo.zh-TW.json) demo. Save UTF-8 JSON without comments or trailing commas. Run `npm run check -- private/mytrip.json` after editing. Error paths such as `trips[0].legs[2]` mean the third leg of the first trip.
 
-## Display language
+## Places and regions
 
-Set the optional top-level `language` to `"en"` for English labels and city `en` names, or `"zh-TW"` for Traditional Chinese labels and city keys. Localized layouts show transport and leg distance under the route. Supply your own translated titles, notes, region names and credits. Omit `language` to keep the original bilingual layout, as in the two-flight example.
+A **place** is a route endpoint. Use a stable ID as the key in `places`, for example `"station": {"name":"Central Station","flag":"fr","coordinates":[2.35,48.86]}`. A building, attraction, port or town works equally well. Renaming a place does not change its ID. Use the ID, not the display name, in `trip.from` and `leg.to`.
 
-## Required fields
-
-| Key | Value |
-| --- | --- |
-| `year` | Positive integer shown on the cover. The closing caption uses the next year. |
-| `home` | Exact key in `cities`. Each trip starts here implicitly. |
-| `overview` | Camera centre for the intro and outro. Choose a point near the middle of all destinations. |
-| `seconds`, `intro`, `outro` | Total duration including the intro and outro, and their individual durations, in seconds. See timing below. |
-| `cities` | Object keyed by the display name, usually in Traditional Chinese. Each entry needs `en`, `flag` and `coordinates`. Optional `pin` moves the route endpoint to a station or airport. |
-| `regions` | One to three flag codes mapped to short display names, for example `{"kr":"韓國"}`. The region counter increments on the first arrival of each trip. |
-| `trips` | Nonempty array in playback order. Dates do not sort trips. |
-| `maps` | A global `base`, regional `detail` and optional `layers`. |
-| `credits` | Nonempty attribution text. Keep credits for any bundled assets you use and add your own sources. |
-
-Coordinates are always **[longitude, latitude]**, in degrees, from −180 to 180 and −90 to 90 respectively. City and region flags are two lowercase letters with an SVG in `node_modules/flag-icons/flags/4x3/`. A home flag does not have to appear in `regions`.
+- Coordinates are **[longitude, latitude]** in degrees, within [−180, 180] and [−90, 90]. An optional `pin` overrides the animated endpoint for all adjacent legs, including flights. Distance still uses `coordinates`.
+- Choose a country or region by name and flag in Studio. JSON uses two lowercase letters with a matching SVG in `node_modules/flag-icons/flags/4x3/`.
+- A **region** groups trips for the counter. The first arrival counts the trip once under its destination’s flag. For a cross-border trip, `trip.region` may specify another visited flag, excluding that trip’s starting point. The overlay fits up to three distinct regions. No separate region list is needed.
 
 ## Trips and legs
 
-Each trip needs a short `title`, `dates` (use `MM.DD – MM.DD` with spaces so the cover can extract the first and last dates), a `region` key, a `color` such as `#51eac8`, and at least two `legs`. Optional `hold` sets the default arrival pause in frames.
-
-A leg starts at the previous stop. Set `to` to a different city key and `mode` to `flight`, `train` or `car`. Only the final leg may return to `home`, and it must do so. Split multiple returns into separate trips.
+`trips` is a nonempty array in playback order. Each trip has `title`, `dates` (prefer `MM.DD – MM.DD`), `color` (e.g. `#51eac8`) and at least one entry in `legs`. Set each trip’s `from` to its own departure place ID. There is no automatic transfer between trips. Later legs start at the previous destination. To return, add the departure ID as the last `to`. Consecutive stops must be different.
 
 | Leg field | Meaning |
 | --- | --- |
+| `to`, `mode` | Destination ID and one of `flight`, `train`, `car`, `ferry`, `bicycle`. |
+| `moveSeconds`, `holdSeconds` | Required travel and stay times, at least 0.1 and 0 seconds respectively. |
 | `title`, `note` | Optional title override and short annotation. |
-| `frames` | Movement duration in frames; omit for automatic allocation. |
-| `hold` | Pause after arrival, overriding the trip setting. Defaults to 15 frames if neither is set. |
-| `cameraFrames` | Adjusts the camera handoff without adding frames. Defaults to the movement duration. |
-| `arc` | Nonnegative flight arc height factor, default `0.15`. Flights need no `line`. |
-| `line` | Required for train and car. A GeoJSON `LineString` geometry, not a Feature. |
-| `ferry` | Car only. Two increasing, zero-based vertex indices for boarding and leaving the ferry. |
+| `arc` | Nonnegative flight arc height factor, default `0.15`. Flights follow a local great-circle path. |
+| `line` | Required for all other modes. GeoJSON `LineString` geometry, not a Feature. Use at least two distinct points in travel order; endpoints must be less than 20 m from the matching `pin` or `coordinates`. |
 | `layer` | Optional key in `maps.layers` for a closer view. |
 
-The second trip in both demos switches from car to ferry between vertices 10 and 11, then back to car. For a smaller **illustrative** example, replace the Daejeon → Seoul leg in the [Chinese demo](../examples/demo.zh-TW.json) with the following geometry. Use `"to": "Seoul"` for the English demo. Supply your own licensed route data for a real crossing.
+**Drive → ferry → drive** uses three independent legs. Add both ports as places first. This shortened example replaces the three legs between Nagasaki and Kumamoto in either demo. The straight lines illustrate the format, not navigable routes.
 
 ```json
-{
-  "to": "首爾",
-  "mode": "car",
-  "line": {
-    "type": "LineString",
-    "coordinates": [
-      [127.3845, 36.3504],
-      [127.35, 36.62],
-      [127.11, 37.23],
-      [126.978, 37.5665]
-    ]
+[
+  {
+    "to": "ShimabaraPort", "mode": "car", "moveSeconds": 1.0, "holdSeconds": 0.2,
+    "line": { "type": "LineString", "coordinates": [[129.8737, 32.7503], [130.375, 32.744]] }
   },
-  "ferry": [1, 2]
-}
+  {
+    "to": "KumamotoPort", "mode": "ferry", "moveSeconds": 1.0, "holdSeconds": 0.2,
+    "line": { "type": "LineString", "coordinates": [[130.375, 32.744], [130.586, 32.761]] }
+  },
+  {
+    "to": "Kumamoto", "mode": "car", "moveSeconds": 0.7, "holdSeconds": 0.5,
+    "line": { "type": "LineString", "coordinates": [[130.586, 32.761], [130.7079, 32.8031]] }
+  }
+]
 ```
 
-Provide at least two vertices in travel order. Each endpoint must be **less than 20 metres** from the corresponding `pin`, or `coordinates` if there is no pin. Changing a pin affects adjacent legs, including flights. The ferry animation uses 30% of movement time for the approach, 50% for the crossing and 20% for the final drive.
+## Film settings and timing
 
-## Timing and distance
+| Field | Meaning |
+| --- | --- |
+| `language` | One of `en` (default), `zh-TW`, `zh-CN`, `ja`, `es`, `fr`. Localizes captions, counters and the MP4 title. |
+| `year`, `overview` | Positive year and intro/outro centre coordinates. The closing caption uses the following year. |
+| `intro`, `outro` | At least 1.0 and 1.3 seconds respectively. |
+| `fps`, `aspectRatio` | 30 (default) or 60; `9:16` (1080×1920, default), `4:5` (1080×1350), `1:1` (1080×1080), `16:9` (1920×1080). |
+| `showPreviousRoute` | `true` draws the immediately preceding leg of this trip as a faint path. Default `false`. Both overview shots always show all routes. |
+| `maps`, `credits` | Local map definitions and nonempty source attribution. |
 
-Seconds round independently to the nearest frame at 30 fps. The maximum is 1,800 frames (60 seconds). Reserve at least 30 intro frames and 38 outro frames. Frame settings must be positive integers.
+Place `name`, trip and leg `title`, and leg `note` accept a shared string or translations such as `{"en":"Spring","zh-TW":"春日","ja":"春"}`. Include `en` as fallback. Studio edits the selected translation when present as an object. Custom text is not machine-translated. Install local fallback fonts such as Noto Sans CJK SC or JP if glyphs are missing.
 
-1. Subtract the intro, outro, every arrival pause and any explicit movement frames from the total.
-2. Reserve 10 frames per leg without `frames`. Divide the remaining frames by weights proportional to the square root of each leg's distance, multiplied by 2.2 for ground travel. If all movement times are explicit, the total must match exactly.
-3. For [round-trip.json](../examples/round-trip.json), 210 total − 60 intro − 60 outro − 2 × 15 pauses = 60 movement frames. The two equal flights get 30 frames each.
+Use numeric seconds in 0.1 s increments. **Total = intro + all movements + all stays + outro.** In [round-trip.json](../examples/round-trip.json), 2 + 2 × (1 + 0.5) + 2 = 7 s, or 210 frames at 30 fps. There is no fixed total. Studio previews use 20 fps and 40% of each pixel dimension, keeping all movement and stay times unchanged.
 
-[The planner](../src/plan.mjs) adds great-circle distances between city centres using the Haversine formula and a radius of 6,371.0088 km. It includes the return journey and rounds only for display. Pins and detours change the animation, not the mileage. Places count unique city keys other than home.
+[The planner](../src/plan.mjs) adds great-circle distances between places using the Haversine formula and radius 6,371.0088 km. Detours do not increase mileage; adding intermediate stops can. The place counter counts distinct destination IDs, excluding returns to each trip’s own starting point. A starting point can count as a destination on another trip.
 
 ## Maps
 

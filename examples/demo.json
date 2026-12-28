@@ -1,38 +1,142 @@
 {
   "language": "en",
   "year": 2025,
-  "home": "Taipei",
   "overview": [126, 31],
-  "seconds": 20,
   "intro": 2,
   "outro": 2,
-  "regions": { "kr": "Korea", "jp": "Japan" },
   "credits": "Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation)",
   "maps": {
     "base": "earth.jpg",
-    "detail": { "file": "korea.jpg", "bounds": [124, 32, 132, 41] }
+    "detail": {
+      "file": "korea.jpg",
+      "bounds": [
+        124,
+        32,
+        132,
+        41
+      ]
+    }
   },
-  "cities": {
-    "Taipei": { "en": "Taipei", "flag": "tw", "coordinates": [121.5654, 25.033] },
-    "Busan": { "en": "Busan", "flag": "kr", "coordinates": [129.0756, 35.1796] },
-    "Daejeon": { "en": "Daejeon", "flag": "kr", "coordinates": [127.3845, 36.3504] },
-    "Nagasaki": { "en": "Nagasaki", "flag": "jp", "coordinates": [129.8737, 32.7503] },
-    "Kumamoto": { "en": "Kumamoto", "flag": "jp", "coordinates": [130.7079, 32.8031] },
-    "Seoul": { "en": "Seoul", "flag": "kr", "coordinates": [126.978, 37.5665] }
+  "fps": 30,
+  "aspectRatio": "9:16",
+  "places": {
+    "Taipei": {
+      "name": {
+        "en": "Taipei",
+        "zh-TW": "台北",
+        "zh-CN": "台北",
+        "ja": "台北"
+      },
+      "flag": "tw",
+      "coordinates": [121.5654, 25.033]
+    },
+    "Busan": {
+      "name": {
+        "en": "Busan",
+        "zh-TW": "釜山",
+        "zh-CN": "釜山",
+        "ja": "釜山"
+      },
+      "flag": "kr",
+      "coordinates": [129.0756, 35.1796]
+    },
+    "Daejeon": {
+      "name": {
+        "en": "Daejeon",
+        "zh-TW": "大田",
+        "zh-CN": "大田",
+        "ja": "大田"
+      },
+      "flag": "kr",
+      "coordinates": [127.3845, 36.3504]
+    },
+    "Nagasaki": {
+      "name": {
+        "en": "Nagasaki",
+        "zh-TW": "長崎",
+        "zh-CN": "长崎",
+        "ja": "長崎"
+      },
+      "flag": "jp",
+      "coordinates": [129.8737, 32.7503]
+    },
+    "Kumamoto": {
+      "name": {
+        "en": "Kumamoto",
+        "zh-TW": "熊本",
+        "zh-CN": "熊本",
+        "ja": "熊本"
+      },
+      "flag": "jp",
+      "coordinates": [130.7079, 32.8031]
+    },
+    "Seoul": {
+      "name": {
+        "en": "Seoul",
+        "zh-TW": "首爾",
+        "zh-CN": "首尔",
+        "ja": "ソウル"
+      },
+      "flag": "kr",
+      "coordinates": [126.978, 37.5665]
+    },
+    "ShimabaraPort": {
+      "name": {
+        "en": "Shimabara Port",
+        "zh-TW": "島原港",
+        "zh-CN": "岛原港",
+        "ja": "島原港",
+        "es": "Puerto de Shimabara",
+        "fr": "Port de Shimabara"
+      },
+      "flag": "jp",
+      "coordinates": [130.375, 32.744]
+    },
+    "KumamotoPort": {
+      "name": {
+        "en": "Kumamoto Port",
+        "zh-TW": "熊本港",
+        "zh-CN": "熊本港",
+        "ja": "熊本港",
+        "es": "Puerto de Kumamoto",
+        "fr": "Port de Kumamoto"
+      },
+      "flag": "jp",
+      "coordinates": [130.586, 32.761]
+    }
   },
   "trips": [
     {
+      "from": "Taipei",
       "dates": "04.10 – 04.15",
-      "title": "Korea in spring",
-      "region": "kr",
+      "title": {
+        "en": "Korea in spring",
+        "zh-TW": "春日韓國",
+        "zh-CN": "春日韩国",
+        "ja": "韓国の春",
+        "es": "Corea en primavera",
+        "fr": "Printemps en Corée"
+      },
       "color": "#19ad95",
-      "hold": 18,
       "legs": [
-        { "to": "Busan", "mode": "flight", "arc": 0.18 },
+        {
+          "to": "Busan",
+          "mode": "flight",
+          "arc": 0.18,
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6
+        },
         {
           "to": "Daejeon",
           "mode": "train",
-          "note": "Gyeongbu Line",
+          "note": {
+            "en": "Gyeongbu Line",
+            "zh-TW": "京釜線",
+            "zh-CN": "京釜铁路",
+            "ja": "京釜線",
+            "es": "Línea Gyeongbu",
+            "fr": "Ligne Gyeongbu"
+          },
           "line": {
             "type": "LineString",
             "coordinates": [
@@ -47,12 +151,21 @@
               [127.59, 36.29],
               [127.3845, 36.3504]
             ]
-          }
+          },
+          "moveSeconds": 1.4,
+          "holdSeconds": 0.6
         },
         {
           "to": "Seoul",
           "mode": "car",
-          "note": "Northbound",
+          "note": {
+            "en": "Northbound",
+            "zh-TW": "一路向北",
+            "zh-CN": "一路向北",
+            "ja": "北へ",
+            "es": "Hacia el norte",
+            "fr": "Vers le nord"
+          },
           "line": {
             "type": "LineString",
             "coordinates": [
@@ -65,25 +178,42 @@
               [127.06, 37.41],
               [126.978, 37.5665]
             ]
-          }
+          },
+          "moveSeconds": 1.2,
+          "holdSeconds": 0.6
         },
-        { "to": "Taipei", "mode": "flight" }
+        {
+          "to": "Taipei",
+          "mode": "flight",
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6
+        }
       ]
     },
     {
+      "from": "Taipei",
       "dates": "10.18 – 10.22",
-      "title": "Kyushu in autumn",
-      "region": "jp",
+      "title": {
+        "en": "Kyushu in autumn",
+        "zh-TW": "秋遊九州",
+        "zh-CN": "秋游九州",
+        "ja": "九州の秋",
+        "es": "Otoño en Kyushu",
+        "fr": "Automne à Kyushu"
+      },
       "color": "#e06c38",
-      "hold": 18,
       "legs": [
-        { "to": "Nagasaki", "mode": "flight" },
         {
-          "to": "Kumamoto",
+          "to": "Nagasaki",
+          "mode": "flight",
+          "moveSeconds": 1.5,
+          "holdSeconds": 0.6
+        },
+        {
+          "to": "ShimabaraPort",
           "mode": "car",
-          "note": "Ariake Sea",
-          "frames": 84,
-          "hold": 24,
+          "moveSeconds": 1,
+          "holdSeconds": 0.2,
           "line": {
             "type": "LineString",
             "coordinates": [
@@ -97,17 +227,62 @@
               [130.333, 32.844],
               [130.363, 32.801],
               [130.37, 32.766],
+              [130.375, 32.744]
+            ]
+          }
+        },
+        {
+          "to": "KumamotoPort",
+          "mode": "ferry",
+          "moveSeconds": 1,
+          "holdSeconds": 0.2,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
               [130.375, 32.744],
+              [130.586, 32.761]
+            ]
+          },
+          "note": {
+            "en": "Ariake Sea",
+            "zh-TW": "橫渡有明海",
+            "zh-CN": "跨越有明海",
+            "ja": "有明海",
+            "es": "Mar de Ariake",
+            "fr": "Mer d’Ariake"
+          }
+        },
+        {
+          "to": "Kumamoto",
+          "mode": "car",
+          "moveSeconds": 0.7,
+          "holdSeconds": 0.5,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
               [130.586, 32.761],
               [130.625, 32.763],
               [130.671, 32.779],
               [130.7079, 32.8031]
             ]
-          },
-          "ferry": [10, 11]
+          }
         },
-        { "to": "Taipei", "mode": "flight", "title": "Home to Taipei" }
+        {
+          "to": "Taipei",
+          "mode": "flight",
+          "title": {
+            "en": "Home to Taipei",
+            "zh-TW": "回到台北",
+            "zh-CN": "回到台北",
+            "ja": "台北へ",
+            "es": "Regreso a Taipéi",
+            "fr": "Retour à Taipei"
+          },
+          "moveSeconds": 1.5,
+          "holdSeconds": 0.6
+        }
       ]
     }
-  ]
+  ],
+  "showPreviousRoute": true
 }

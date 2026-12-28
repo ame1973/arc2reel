@@ -2,11 +2,10 @@ import { config } from './trips.mjs'
 import { unit } from './Globe'
 
 export function stationPoint(name) {
-  const ll = config.cities[name].pin ?? config.cities[name].coordinates
+  const ll = config.places[name].pin ?? config.places[name].coordinates
   return unit(...ll)
 }
-export function groundPath(l) {
-  const section = l
+export function groundPath(section) {
   const samples = section.line.coordinates.map(([lon, lat]) => unit(lon, lat))
   const cumulative = [0]
   for (let i = 1; i < samples.length; i++)
@@ -24,6 +23,5 @@ export function groundPath(l) {
       )
       .normalize()
   }
-  const ferry = section.ferry?.map((i) => fractions[i])
-  return { samples, fractions, path, ferry, a: samples[0], b: samples.at(-1) }
+  return { samples, fractions, path, a: samples[0], b: samples.at(-1) }
 }

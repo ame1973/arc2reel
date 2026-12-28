@@ -1,8 +1,9 @@
 import * as T from 'three'
-import { config, cities, legs, R } from './trips.mjs'
+import { config, legs, R, fps } from './trips.mjs'
 import { camera, unit, screen, rad, clamp, ease, mix } from './Globe'
 import { Vehicle, Sign } from './Graphics'
 import { stationPoint, groundPath } from './ground-path'
+const rate = fps / 30
 export const point = stationPoint
 const cache = new Map()
 export function track(l) {
@@ -149,13 +150,7 @@ function road(t) {
 }
 export function travel(l, elapsed) {
   const t = clamp(elapsed / l.move)
-  const ferry = track(l).ferry
-  if (!ferry) return l.mode === 'F' ? ease(t) : road(t)
-  // Use 30% for boarding approach, 50% for crossing, 20% for onward driving.
-  const [p, q] = ferry
-  if (t < 0.3) return p * road(t / 0.3)
-  if (t < 0.8) return mix(p, q, (t - 0.3) / 0.5)
-  return mix(q, 1, road((t - 0.8) / 0.2))
+  return l.mode === 'F' ? ease(t) : road(t)
 }
 function satellite(l) {
   return l?.layer ?? null
@@ -169,18 +164,18 @@ export function follow(l, elapsed) {
     blend = 0
   const next = legs[l.id + 1],
     prev = legs[l.id - 1]
-  if (arr > l.hold * 0.42 && next) {
+  if (arr > l.hold * 0.42 && next && next.a === l.b) {
     const t = ease(
       (arr - l.hold * 0.42) /
-        (l.hold * 0.58 + Math.min(4, next.cameraMove * 0.19)),
+        (l.hold * 0.58 + Math.min(4 * rate, next.move * 0.19)),
     )
     stop = satellite(next)
     blend = t
     cam = transition(cam, pose(next, 0), point(l.b), t)
-  } else if (prev && elapsed < Math.min(4, l.cameraMove * 0.19)) {
+  } else if (prev && prev.b === l.a && elapsed < Math.min(4 * rate, l.move * 0.19)) {
     const t = ease(
       (elapsed + prev.hold * 0.58) /
-        (prev.hold * 0.58 + Math.min(4, l.cameraMove * 0.19)),
+        (prev.hold * 0.58 + Math.min(4 * rate, l.move * 0.19)),
     )
     start = satellite(prev)
     blend = t
@@ -202,6 +197,20 @@ function trace(l, t, cam) {
   return pts
     .map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2))
     .join('')
+}
+// Walk back from the shared stop. A distant flight may pass behind the
+// zoomed-in camera; projecting it through the near plane draws false streaks.
+function previousTrace(leg, cam) {
+  const { samples } = track(leg)
+  const points = []
+  for (let i = samples.length - 1; i >= 0; i--) {
+    const p = samples[i]
+    if (p.clone().applyMatrix4(cam.matrixWorldInverse).z >= -cam.near) break
+    const [x, y] = screen(p, cam)
+    points.push(`${x.toFixed(2)},${y.toFixed(2)}`)
+    if (x < -16 || x > 1096 || y < -16 || y > 1936) break
+  }
+  return points.length > 1 ? 'M' + points.join('L') : ''
 }
 function Line({ d, c, flight, width, opacity = 1 }) {
   return (
@@ -257,11 +266,9 @@ function Dot({ p, c, r = 9, ring = false }) {
   )
 }
 export function AllRoutes({ cam, alpha = 1 }) {
-  const visible = legs.filter(
-    (l) => cities[l.a] && cities[l.b] && l.mode !== '?',
-  )
+  const departures = new Set(config.trips.map((trip) => trip.from))
   const stations = new Map()
-  visible.forEach((l) => stations.set(l.b, l.color))
+  legs.forEach((l) => stations.set(l.b, l.color))
   return (
     <svg
       width="1080"
@@ -269,7 +276,7 @@ export function AllRoutes({ cam, alpha = 1 }) {
       style={{ position: 'absolute', opacity: alpha }}
     >
       <Defs />
-      {visible.map((l) => (
+      {legs.map((l) => (
         <Line
           key={l.id}
           d={trace(l, 1, cam)}
@@ -279,11 +286,13 @@ export function AllRoutes({ cam, alpha = 1 }) {
         />
       ))}
       {Array.from(stations).map(([b, c]) =>
-        b !== config.home ? (
+        !departures.has(b) ? (
           <Dot key={b} p={screen(point(b), cam)} c={c} r={5} />
         ) : null,
       )}
-      <Dot p={screen(point(config.home), cam)} c="#ffcf70" r={12} ring />
+      {Array.from(departures, (id) => (
+        <Dot key={id} p={screen(point(id), cam)} c="#ffcf70" r={12} ring />
+      ))}
     </svg>
   )
 }
@@ -306,7 +315,7 @@ export function Live({ l, cam, elapsed }) {
   const size = flight ? 88 : 64 + 12 * clamp(l.d / 250),
     r = flight ? 11 : 9
   const visited = Array.from(new Set(legs.slice(0, l.id).map((k) => k.b)))
-    .filter((n) => cities[n] && n !== l.a && n !== l.b)
+    .filter((n) => n !== l.a && n !== l.b)
     .map((n) => screen(point(n), cam))
     .filter(
       ([x, y]) =>
@@ -316,15 +325,22 @@ export function Live({ l, cam, elapsed }) {
         y < 1303 &&
         Math.hypot(x - p.x, y - p.y) > size * 0.6,
     )
-  const vis = ease((stay + 1) / 3) * ease((l.hold * 0.73 - stay) / 3)
-  const opacity = 1 - ease((stay - l.hold * 0.44) / (l.hold * 0.4))
-  const section = track(l)
-  const onFerry =
-    section.ferry && u >= section.ferry[0] && u <= section.ferry[1]
+  const vis = ease((stay + rate) / (3 * rate)) * ease((l.hold * 0.73 - stay) / (3 * rate))
+  const opacity = 1 - ease((stay - l.hold * 0.44) / Math.max(1, l.hold * 0.4))
+  const previous = legs[l.previousRouteId]
   return (
     <>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <Defs />
+        {previous && (
+          <Line
+            d={previousTrace(previous, cam)}
+            c={previous.color}
+            width={4}
+            flight={previous.mode === 'F'}
+            opacity={0.55}
+          />
+        )}
         {visited.map((p, i) => (
           <Dot key={i} p={p} c="#99b3cd" r={5} />
         ))}
@@ -345,14 +361,11 @@ export function Live({ l, cam, elapsed }) {
           <Dot p={origin} c={c} r={r} />
         </g>
         <Dot p={dest} c={c} r={r} ring={stay < 0} />
-        {section.ferry?.map((t) => (
-          <Dot key={t} p={screen(section.path(t), cam)} c={c} r={7} />
-        ))}
         <Vehicle
           {...p}
-          mode={onFerry ? 'B' : l.mode}
+          mode={l.mode}
           color={c}
-          size={onFerry ? 88 : size}
+          size={l.mode === 'B' || l.mode === 'V' ? 88 : size}
         />
       </svg>
       {vis > 0 && (
