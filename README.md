@@ -1,68 +1,94 @@
-# ArcToReel
+<p align="center"><img src="assets/logo.svg" width="86" height="86" alt="ArcToReel globe and orbit"></p>
+<h1 align="center">ArcToReel</h1>
+<p align="center">Turn your itinerary into an animated 3D globe video, rendered on your computer.</p>
 
-**English** · [繁體中文](README.zh-TW.md)
+<p align="center">
+  <a href="https://github.com/ame1973/arc2reel/actions/workflows/ci.yml"><img src="https://github.com/ame1973/arc2reel/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24%2B-08796b" alt="Node.js 24 or newer"></a>
+  <a href="https://ffmpeg.org/"><img src="https://img.shields.io/badge/FFmpeg-H.264-08172d" alt="FFmpeg with H.264"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-08796b" alt="MIT licensed code"></a>
+</p>
 
-Turn a JSON itinerary into a vertical 3D travel recap on your computer. ArcToReel draws flights, follows train and car routes, and counts visits and kilometres. It uses local maps, flags and fonts. No map API key is needed.
+**English** · [繁體中文](README.zh-TW.md) · [Studio](#quick-start) · [Command line](#command-line) · [Itinerary reference](docs/itinerary.md) · [Releases](https://github.com/ame1973/arc2reel/releases)
 
-![Demo frames: route overview, flight to Busan, train to Daejeon and ferry crossing the Ariake Sea](docs/demo-preview.jpg)
+![Four frames from the demo: route overview, flight to Busan, train to Daejeon and ferry across the Ariake Sea](docs/demo-preview.jpg)
+
+**Two trips in 20 seconds.** Fly from Taipei to Busan, take the train to Daejeon and drive to Seoul. In Kyushu, drive from Nagasaki to Shimabara Port, cross the Ariake Sea by ferry, then drive from Kumamoto Port into town.
 
 <p align="center">
   <video src="docs/demo-preview.mp4" controls muted playsinline preload="metadata" width="324">
-    <img src="docs/demo-preview.webp" width="324" alt="Two trips from Taipei, following flights, a train through Korea and a ferry across the Ariake Sea">
+    <img src="docs/demo-preview.webp" width="324" alt="Animated preview of the Korea and Kyushu trips">
   </video>
 </p>
 
-[Full video (MP4, 20 s)](docs/demo-preview.mp4)
+[Watch the full MP4](docs/demo-preview.mp4) · [Open the demo itinerary](examples/demo.json) · [Earth imagery: NASA Earth Observatory](NOTICE.md)
 
-Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation). [Credits](NOTICE.md)
+## Quick start
 
-The **20-second demo** follows two trips from Taipei. The routes are illustrative, not navigation data.
-
-| Trip | Route | Highlights |
-| --- | --- | --- |
-| Korea in spring | Taipei → Busan → Daejeon → Seoul → Taipei | Follow the train north, then drive into Seoul. |
-| Kyushu in autumn | Taipei → Nagasaki → Kumamoto → Taipei | Drive to the port, cross the Ariake Sea by ferry and continue by car. |
-
-The output is a **1080 × 1920 MP4 at 30 fps** (H.264, `yuv420p`) with a silent stereo AAC track.
-
-## Try the demo
-
-Use **Node.js 24 or newer** and npm. From the directory containing `package.json`, run:
+Download and extract a [release ZIP](https://github.com/ame1973/arc2reel/releases) or clone the repository. Install **Node.js 24+**, npm, **FFmpeg** and **ffprobe**. The ZIP includes source, examples, local maps and fonts, not an installer. Run these commands in the folder containing `package.json`:
 
 ```sh
 npm ci
-npm run check
+npm run studio
 ```
 
-Expect **2 trips, 5 places, 7 legs and 600 frames**. This checks the itinerary and local assets without opening a browser or encoding video. Commands without a filename use the English demo.
+Open [ArcToReel Studio](http://127.0.0.1:4173/) on the same computer. Start with the sample or **Import JSON**. The language menu sets one language for both preview and export: English, Traditional Chinese, Simplified Chinese, Japanese, Spanish or French. Custom text is not automatically translated.
 
-For previews and rendering, Remotion may download Chrome Headless Shell on first use. Linux also needs the [Chromium system libraries](https://www.remotion.dev/docs/miscellaneous/linux-dependencies). To render and verify, put `ffmpeg` and `ffprobe` on your `PATH`. Use an FFmpeg build with `libx264`, AAC, `lavfi` and `blackframe` support.
+![Studio itinerary editor with editable stops, travel and stay times, and a playable draft](docs/studio.png)
+
+| Step | What to do |
+| --- | --- |
+| **1. Places** | Add a station, landmark, building or town. Choose a flag by country name and set coordinates. Removing a place lets you replace or remove affected stops. |
+| **2. Itinerary** | Choose a starting point for each trip, then add, insert or remove stops. Choose **flight, train, car, ferry or bicycle** per leg. Travel and stay times use 0.1-second steps. A stay can be zero. |
+| **3. Film settings** | Set the intro, outro, map centre and whether to show the previous leg’s path. Choose **30 or 60 fps** and **9:16, 4:5, 1:1 or 16:9**. |
+
+The total is the intro, travel, stays and outro added together. To travel by **car → ferry → car**, add both ports as places and create three legs. Each has its own route and timing. A *place* is a stop; a *region* groups trips for the counter. The first destination’s flag sets the region unless you choose another one on a cross-border trip.
+
+### Preview and export
+
+- **Preview video** renders the entire film at **20 fps** and 40% of the output width and height. Play or scrub through the MP4 to check timing and labels. The initial player shows a sample until you preview your edits. Studio renders frames in parallel when resources allow and reuses up to eight verified previews per server session. Changing only the export frame rate does not require a new preview.
+- **Render video** creates and verifies one full-resolution MP4. The default is 1080 × 1920 at 30 fps, H.264 `yuv420p` with silent stereo AAC. Download the movie and credits or find them in `out/studio-<job>-<language>/`.
+- **Save JSON** before reloading. Browser drafts are not saved automatically. Keep the terminal open and run only one preview or render at a time.
+
+Remotion may download Chrome Headless Shell on first use. Linux needs the [Chromium system libraries](https://www.remotion.dev/docs/miscellaneous/linux-dependencies). Ensure `ffmpeg` and `ffprobe` are on your `PATH` and FFmpeg supports `libx264`, AAC, `lavfi` and `blackframe`.
+
+### Local editing and optional lookups
+
+The bundled maps need no API key. For optional **Sentinel-2 imagery**, [connect Copernicus](docs/itinerary.md#sentinel-2-imagery), then choose **Itinerary → Details → Get Sentinel-2 imagery**. Preview a true-colour crop, save the PNG or apply it to the leg. Smaller areas can reach about 10 m per pixel.
+
+Studio listens only on loopback, accepts JSON up to 2 MiB and uses maps in `assets/`. Do not expose it to the network. Enter coordinates manually and use a straight line or your own route to keep trip data local.
+
+**Each online lookup requires confirmation.** **Find coordinates** sends the place name and language to Nominatim; choose an address from the results. **Details → Calculate route** uses BRouter for road, rail or cycling endpoints, or Overpass near the departure port for a direct ferry. Flights are calculated locally. No whole itinerary is sent to these services. Avoid private addresses and review [coverage and attribution](docs/itinerary.md#optional-online-lookup). Routes are illustrative, not for navigation.
+
+## Command line
+
+After `npm ci`, run the English demo without starting Studio:
 
 ```sh
+npm run check
 npm run preview
 npm run render
 npm run verify
 ```
 
-| Command | What to look for |
+| Command | Result |
 | --- | --- |
-| `preview` | Inspect `out/demo/frame-*.png` for clipped labels, camera framing and vehicle direction before rendering. |
-| `render` | Open `out/demo/demo.mp4`. The `credits` text goes into the MP4 comment and `out/demo/credits.txt`. |
-| `verify` | Checks codecs, dimensions, frame rate, frame count, duration, silent audio and near-black frames. It does not check layout or route accuracy. |
+| `check` | Checks JSON and assets without rendering. Expect **2 trips, 7 places, 9 legs, 600 frames**. |
+| `preview` | Unlike Studio’s video preview, the CLI extracts PNGs in `out/demo/frame-*.png`. |
+| `render` | Writes `out/demo/demo.mp4` and `credits.txt`. The MP4 comment includes the credits. |
+| `verify` | Checks codecs, dimensions, frame rate, frame count, duration, silent audio and near-black frames. Check layout and route accuracy yourself. |
 
-To render the Traditional Chinese version instead, pass its JSON file. The two versions have separate output folders (`out/demo/` and `out/demo.zh-TW/`). Preview frame 414 to see the ferry crossing.
+For the Traditional Chinese demo, use the following commands. Frame 420 shows the ferry crossing. Both demos have separate output folders.
 
 ```sh
-npm run preview -- examples/demo.zh-TW.json 30 85 145 414 599
+npm run preview -- examples/demo.zh-TW.json 30 85 145 420 599
 npm run render -- examples/demo.zh-TW.json
 npm run verify -- examples/demo.zh-TW.json
 ```
 
-## Make your own recap
+### Your own itinerary
 
-1. Create a `private/` directory. Copy [round-trip.json](examples/round-trip.json) to `private/mytrip.json` for two flights, or start from [demo.json](examples/demo.json) for mixed transport.
-2. Edit `cities`, `home`, `overview` and `trips`. Use **[longitude, latitude]** in degrees. Each trip starts at home and must end there. Update `credits` for your sources.
-3. Run the commands below. Keep the `--` so npm passes the arguments to the script.
+Copy [two flights](examples/round-trip.json) or the [multilingual demo](examples/demo.json) to `private/mytrip.json`. Edit `places`, `overview` and `trips`. Coordinates are **[longitude, latitude]**. Set `from` on each trip; returning is optional. Update `credits` for your sources.
 
 ```sh
 npm run check -- private/mytrip.json
@@ -71,20 +97,12 @@ npm run render -- private/mytrip.json
 npm run verify -- private/mytrip.json
 ```
 
-Frame numbers start at 0. Omit them to sample the intro, the first leg of each transport type, each ferry crossing, the first arrival and the last frame. To verify a moved file, use `npm run verify -- private/mytrip.json path/to/movie.mp4`.
+Frame numbers start at 0. Omit them for representative stills. To verify a moved movie, use `npm run verify -- private/mytrip.json path/to/movie.mp4`. Choose a unique filename without spaces: output goes to `out/mytrip/` regardless of the input directory. Reusing a name overwrites matching files.
 
-**Use a unique filename** such as `mytrip.json` without spaces. Output goes to `out/mytrip/` regardless of the input directory. Reusing a name overwrites matching files; old previews may remain. Run only one preview or render at a time.
+## Guides and licensing
 
-## Guides
-
-- [Itinerary reference](docs/itinerary.md) — fields, map layers, route geometry, timing and distance calculations.
+- [Itinerary reference](docs/itinerary.md) — place IDs, translations, route geometry, map layers, timing and distance calculations.
 - [Troubleshooting](docs/troubleshooting.md) — input errors, browser setup, rendering and verification.
-- [Contributing](CONTRIBUTING.md) — source layout, coding conventions and `npm run validate`.
+- [Contributing and releases](CONTRIBUTING.md) — development setup, tests, demo previews and version tags.
 
-The layout works best with short titles and regional trips. Preview long labels, intercontinental flights and routes near the poles carefully. The project does not geocode names, plan routes or download satellite imagery.
-
-## Before sharing
-
-Keep personal routes, coordinates and unpublished images in `private/`. Check the video and its metadata before sharing, and include the relevant credits from `credits.txt` in your post.
-
-The original code and examples are [MIT licensed](LICENSE). Maps, fonts, flags and dependencies have their own terms. Read the [notices](NOTICE.md), particularly the separate **Remotion license**, before use or distribution.
+Keep personal routes and unpublished images in `private/`. Before sharing, check the film and metadata and include the relevant `credits.txt` attribution. The original code and examples use the [MIT license](LICENSE). Review the [third-party notices](NOTICE.md), especially the separate **Remotion license**.
