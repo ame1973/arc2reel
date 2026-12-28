@@ -22,6 +22,10 @@
 
 React、Three.js、TopoJSON、Sharp 等 npm 相依套件保留各自的授權。FFmpeg、ffprobe 及 Chromium 由本機提供或執行時另行取得。本儲存庫不附帶這些執行檔。
 
+## 選用 Sentinel-2 衛星影像
+
+Studio 可向 [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/terms-and-conditions) 取得調色及重新投影的影像。發布時請保留「Contains modified Copernicus Sentinel data [year]」並填入對應影像年份。下載的 PNG 不包含於本專案發行包。
+
 ## 自備資料
 
 GPS 軌跡、鐵路、道路及衛星影像可能另有署名或散布規定。請確認使用權限，並更新行程的 `credits` 欄位。使用 OpenStreetMap 時請參閱[版權與署名指引](https://www.openstreetmap.org/copyright)。發文前請確認影片旁的 `credits.txt` 內容是否完整。

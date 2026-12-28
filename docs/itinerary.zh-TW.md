@@ -69,6 +69,24 @@ Studio 每次查詢前都會要求確認。「查詢經緯度」會將地名和�
 
 [行程規劃程式](../src/plan.mjs)以 Haversine 公式計算地點之間的大圓距離，地球半徑採 6,371.0088 公里。繞路不增加里程，增加中途站則可能改變里程。地點數按目的地 ID 去重，返回該趟出發地不計入，但它仍可算作另一趟的目的地。
 
+## Sentinel-2 衛星影像
+
+Studio 可選用 [Copernicus Data Space 的 Sentinel Hub Process API](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Process/Examples/S2L2A.html)。下載的是以 L2A 的 B04、B03、B02 波段製作的真彩色 PNG 裁切圖，不是原始多光譜產品。
+
+1. [建立 Copernicus OAuth 用戶端](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html)。在專案根目錄建立 `.env.sentinel`，將以下範例換成自己的憑證，或設定同名環境變數，再重新啟動 Studio。切勿將憑證寫入行程或分享此檔案。
+
+```dotenv
+CDSE_CLIENT_ID=your-client-id
+CDSE_CLIENT_SECRET=your-client-secret
+```
+
+2. 在「旅程 → 細節 → 下載 Sentinel-2 衛星圖」選擇整段路線，或以起點、終點為中心的 20 公里見方範圍，再選擇年份與雲量上限。確認地理範圍、圖片尺寸和預估解析度。每次連線下載前都會要求確認，並使用帳戶額度。Copernicus 只收到矩形範圍與影像設定，不會收到地名或路線頂點清單。
+3. 檢查結果後，可「另存 PNG」或「套用到路段」。套用會設定 `maps.layers`、路段 `layer` 和素材署名。若要恢復底圖，請在「衛星圖層 → 移除圖層」操作。改動路線後請重新檢查覆蓋範圍。
+
+每像素 10 公尺時，20 公里見方的影像約為 2000 × 2000 像素。更大的範圍會降低解析度，限制在 2500 × 2500 以內。超長或跨換日線的路段可選端點或拆段。系統優先拼接雲量較低的影像，但雲量是整幅影像的估算，局部仍可能有雲或缺少資料。查無資料時可改選年份或提高雲量上限。
+
+Studio 與命令列會從 `private/sentinel-2/` 讀取自動產生的 `sentinel-2/<hash>.png`，即使行程旁已有 `maps/` 也一樣。相同查詢會重用本機檔案。JSON 不包含圖片，換電腦時要一併複製對應的 PNG 到該目錄。移除圖層不會刪除快取檔案。請保留[素材署名](../NOTICE.zh-TW.md)。
+
 ## 地圖
 
 內附的 `earth.jpg` 是 4096 × 2048 全球圖，`korea.jpg` 是 1920 × 2160 區域裁切圖，三份範例都能直接使用。若行程位於 `private/mytrip.json`，只要 **`private/maps/` 存在，便完全取代 `assets/` 的地圖搜尋位置**。請將用到的所有地圖都放在這裡，包括仍需使用的內附地圖。字型與旗幟的位置不變。

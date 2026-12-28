@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import sharp from 'sharp'
+import { mapFiles, overlayFiles } from './render-assets.mjs'
 import { movieTitle } from '../src/languages.mjs'
 import { compile } from '../src/plan.mjs'
 const require = createRequire(import.meta.url)
@@ -21,19 +22,8 @@ if (!/^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(stem))
 const out = path.resolve('out', stem)
 const work = path.resolve('.work/arctoreel')
 const pub = path.join(work, 'public')
-const local = path.resolve(path.dirname(source), 'maps')
-const maps = fs.existsSync(local) ? local : path.resolve('assets')
-const files = new Map()
-for (const name of [
-  config.maps.base,
-  config.maps.detail.file,
-  ...Object.values(config.maps.layers ?? {})
-    .flat()
-    .map((m) => m.file),
-]) {
-  if (!/^(?:[\w-]+\/)*[\w-]+\.(?:jpg|png|webp)$/.test(name))
-    throw Error('Invalid texture name ' + name)
-  const file = path.join(maps, name)
+const files = mapFiles(config, source)
+for (const [name, file] of files) {
   const { width, height } = await sharp(file).metadata()
   if (
     name === config.maps.base
@@ -41,17 +31,8 @@ for (const name of [
       : Math.max(width, height) > 8192
   )
     throw Error('Invalid texture dimensions ' + name)
-  files.set(name, file)
 }
-for (const flag of [
-  ...Object.keys(counts),
-  ...Object.values(config.places).map((c) => c.flag),
-])
-  files.set(
-    flag + '.svg',
-    path.resolve('node_modules/flag-icons/flags/4x3', flag + '.svg'),
-  )
-files.set('NotoSansTC.ttf', path.resolve('assets/NotoSansTC.ttf'))
+for (const [name, file] of overlayFiles(config)) files.set(name, file)
 for (const f of files.values()) fs.accessSync(f, fs.constants.R_OK)
 console.log({
   trips: config.trips.length,

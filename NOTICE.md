@@ -22,6 +22,10 @@ The textures are derived from the [October global image](https://assets.science.
 
 React, Three.js, TopoJSON, Sharp and other npm dependencies retain their respective licenses. FFmpeg, ffprobe and Chromium are provided locally or obtained separately at runtime. Their executables are not distributed in this repository.
 
+## Optional Sentinel-2 imagery
+
+Studio can request colour-adjusted, reprojected imagery from the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/terms-and-conditions). When publishing, retain “Contains modified Copernicus Sentinel data [year]” with the relevant acquisition year. The downloaded PNGs are not part of the distribution.
+
 ## Your own sources
 
 GPS traces, rail and road data, and satellite imagery may have separate attribution or redistribution requirements. Check your rights and update the itinerary's `credits` field. For OpenStreetMap, see the [copyright and attribution guidelines](https://www.openstreetmap.org/copyright). Review `credits.txt` next to the rendered movie before using it in your post.

@@ -69,6 +69,24 @@ Use numeric seconds in 0.1 s increments. **Total = intro + all movements + all s
 
 [The planner](../src/plan.mjs) adds great-circle distances between places using the Haversine formula and radius 6,371.0088 km. Detours do not increase mileage; adding intermediate stops can. The place counter counts distinct destination IDs, excluding returns to each trip’s own starting point. A starting point can count as a destination on another trip.
 
+## Sentinel-2 imagery
+
+Studio uses the [Copernicus Data Space Sentinel Hub Process API](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Process/Examples/S2L2A.html). This is an optional true-colour PNG crop made from L2A bands B04, B03 and B02, not a raw multispectral product.
+
+1. [Create a Copernicus OAuth client](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html). Put the following in `.env.sentinel` at the project root, replacing the placeholders, or set these environment variables. Restart Studio. Never put credentials in an itinerary or share this file.
+
+```dotenv
+CDSE_CLIENT_ID=your-client-id
+CDSE_CLIENT_SECRET=your-client-secret
+```
+
+2. Open **Itinerary → Details → Get Sentinel-2 imagery**. Select the whole leg or a 20 km square around either endpoint, a year and a maximum cloud percentage. Review the geographic bounds, dimensions and estimated scale. Each uncached download requires confirmation and uses your account quota. Copernicus receives a bounding box and image settings, not your place names or route vertices.
+3. Review the result and choose **Save PNG** or **Apply to leg**. Applying sets `maps.layers`, the leg’s `layer` and source credits. Use **Satellite layer → Remove layer** to revert to the base map. Check coverage after changing a route.
+
+At 10 m per pixel, a 20 km square is about 2000 × 2000 pixels. Larger crops are downsampled to fit 2500 × 2500. For very long or date-line crossings choose an endpoint or split the leg. The least-cloudy mosaic uses scene-level estimates; clouds and missing data can remain. Try a different year or higher cloud limit if no data is returned.
+
+Studio and the CLI read generated `sentinel-2/<hash>.png` references from `private/sentinel-2/`, even when a sibling `maps/` exists. Identical requests reuse local files. The JSON does not embed images: copy the matching PNGs to that directory on another machine. Removing a layer does not delete the cached file. Keep the [source credits](../NOTICE.md).
+
 ## Maps
 
 The bundled `earth.jpg` is 4096 × 2048. `korea.jpg` is a 1920 × 2160 regional crop. They work unchanged for all three example files. For a custom itinerary at `private/mytrip.json`, the presence of **`private/maps/` replaces the entire `assets/` map lookup**. Copy every referenced map there, including any bundled maps you still use. The font and flags stay in their original locations.
