@@ -1,0 +1,69 @@
+{
+  "year": 2025,
+  "home": "台北",
+  "overview": [125, 31],
+  "seconds": 9,
+  "intro": 2,
+  "outro": 2,
+  "regions": { "kr": "韓國" },
+  "credits": "地球影像：NASA Earth Observatory (Blue Marble: Next Generation)",
+  "maps": {
+    "base": "earth.jpg",
+    "detail": { "file": "korea.jpg", "bounds": [124, 32, 132, 41] }
+  },
+  "cities": {
+    "台北": { "en": "Taipei", "flag": "tw", "coordinates": [121.5654, 25.033] },
+    "釜山": { "en": "Busan", "flag": "kr", "coordinates": [129.0756, 35.1796] },
+    "大田": { "en": "Daejeon", "flag": "kr", "coordinates": [127.3845, 36.3504] },
+    "首爾": { "en": "Seoul", "flag": "kr", "coordinates": [126.978, 37.5665] }
+  },
+  "trips": [
+    {
+      "dates": "04.10 – 04.15",
+      "title": "春日韓國",
+      "region": "kr",
+      "color": "#51eac8",
+      "hold": 13,
+      "legs": [
+        { "to": "釜山", "mode": "flight" },
+        {
+          "to": "大田",
+          "mode": "train",
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [129.0756, 35.1796],
+              [129.01, 35.31],
+              [128.88, 35.49],
+              [128.74, 35.63],
+              [128.62, 35.88],
+              [128.35, 36.09],
+              [128.1, 36.13],
+              [127.82, 36.18],
+              [127.59, 36.29],
+              [127.3845, 36.3504]
+            ]
+          }
+        },
+        {
+          "to": "首爾",
+          "mode": "car",
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [127.3845, 36.3504],
+              [127.41, 36.49],
+              [127.35, 36.62],
+              [127.16, 36.81],
+              [127.1, 37.05],
+              [127.11, 37.23],
+              [127.06, 37.41],
+              [126.978, 37.5665]
+            ]
+          }
+        },
+        { "to": "台北", "mode": "flight" }
+      ]
+    }
+  ]
+}

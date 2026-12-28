@@ -1,0 +1,32 @@
+{
+  "name": "arctoreel",
+  "version": "0.1.0",
+  "description": "Local 3D travel recaps from an explicit itinerary",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate": "npm test && npm run check && npm run check -- examples/round-trip.json",
+    "check": "node scripts/run.mjs check",
+    "preview": "node scripts/run.mjs preview",
+    "render": "node scripts/run.mjs render",
+    "verify": "node scripts/verify.mjs",
+    "bake": "node scripts/bake.cjs"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "flag-icons": "7.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "sharp": "0.35.6",
+    "three": "0.188.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

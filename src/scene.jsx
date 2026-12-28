@@ -1,0 +1,366 @@
+import React from 'react'
+import * as T from 'three'
+import { config, cities, legs, R } from './trips.mjs'
+import { camera, unit, screen, rad, clamp, ease, mix } from './Globe'
+import { Vehicle, Sign } from './Graphics'
+import { stationPoint, groundPath } from './ground-path'
+export const point = stationPoint
+const cache = new Map()
+export function track(l) {
+  if (cache.has(l)) return cache.get(l)
+  if (l.mode !== 'F') {
+    const rec = groundPath(l)
+    cache.set(l, rec)
+    return rec
+  }
+  const a = point(l.a),
+    b = point(l.b),
+    angle = a.angleTo(b),
+    axis = a.clone().cross(b).normalize()
+  const arc = l.arc
+  const path = (t) =>
+    a
+      .clone()
+      .applyAxisAngle(axis, angle * t)
+      .multiplyScalar(1 + angle * arc * 4 * t * (1 - t))
+  const rec = {
+    a,
+    b,
+    path,
+    samples: Array.from({ length: 101 }, (_, i) => path(i / 100)),
+  }
+  cache.set(l, rec)
+  return rec
+}
+function offset(cam, x, y) {
+  cam.setViewOffset(
+    1080,
+    1920,
+    cam.view.offsetX + x,
+    cam.view.offsetY + y,
+    1080,
+    1920,
+  )
+  return cam
+}
+function getBounds(cam, samples) {
+  let xs = [],
+    ys = []
+  for (let v of samples) {
+    let [x, y] = screen(v, cam)
+    xs.push(x)
+    ys.push(y)
+  }
+  let L = Math.min(...xs),
+    R = Math.max(...xs),
+    T = Math.min(...ys),
+    B = Math.max(...ys)
+  return { w: R - L, h: B - T, x: (R + L) / 2, y: (B + T) / 2 }
+}
+export function pose(l, t) {
+  const { a, b, samples } = track(l)
+  const flight = l.mode === 'F'
+  // Travel a short way over the great circle, with an ease-in at takeoff and settling at arrival.
+  const bow = flight ? 4 * t * (1 - t) : 0
+  const target = flight
+    ? track(l)
+        .path(0.5 + 0.235 * (t - 0.5))
+        .normalize()
+    : a
+        .clone()
+        .lerp(b, 0.5 + 0.09 * (t - 0.5))
+        .normalize()
+  const tilt = flight ? 48 - 1.6 * bow : 26,
+    focusY = 924
+  let range = (l.d / R) * 3
+  const maxW = flight ? 741 + 92 * bow : 800 - 80 * clamp((l.d - 75) / 200),
+    maxH = flight ? 570 + 68 * bow : 613
+  let cam, bounds
+  for (let j = 0; j < 6; j++) {
+    cam = camera({ target, range, tilt, focusY })
+    bounds = getBounds(cam, samples)
+    range *= Math.max(bounds.w / maxW, bounds.h / maxH)
+  }
+  const dx = screen(b, cam)[0] - screen(a, cam)[0],
+    dy = screen(b, cam)[1] - screen(a, cam)[1]
+  if (flight) {
+    const p = screen(track(l).path(t), cam)
+    const [ax, ay] = screen(a, cam)
+    // Blend the projected plane's position with the chord to avoid tilting into the arc.
+    const sx = dx * 0.215 * (t - 0.5) + 0.085 * (p[0] - ax - dx * t)
+    const sy = dy * 0.215 * (t - 0.5) + 0.085 * (p[1] - ay - dy * t)
+    return offset(cam, bounds.x - 540 + sx, bounds.y - focusY + sy)
+  }
+  return offset(
+    cam,
+    bounds.x - 540 + dx * 0.09 * (t - 0.5),
+    bounds.y - focusY + dy * 0.09 * (t - 0.5),
+  )
+}
+export const wide = (f = 0) =>
+  camera({
+    target: unit(config.overview[0] + 1.4 * f, config.overview[1]),
+    range: 1.13 + 0.085 * f,
+    tilt: 43 + 3 * f,
+    focusY: 982,
+  })
+export function transition(c1, c2, anchor, t) {
+  // Interpolate around the shared station in camera space, with a logarithmic dolly.
+  const p1 = screen(anchor, c1),
+    p2 = screen(anchor, c2)
+  const z1 = -anchor.clone().applyMatrix4(c1.matrixWorldInverse).z,
+    z2 = -anchor.clone().applyMatrix4(c2.matrixWorldInverse).z
+  const z = Math.exp(mix(Math.log(z1), Math.log(z2), t))
+  const cam = c1.clone()
+  cam.quaternion.slerp(c2.quaternion, t)
+  cam.near = z * 0.054
+  const x = mix(p1[0], p2[0], t),
+    y = mix(p1[1], p2[1], t)
+  cam.setViewOffset(
+    1080,
+    1920,
+    mix(c1.view.offsetX, c2.view.offsetX, t),
+    mix(c1.view.offsetY, c2.view.offsetY, t),
+    1080,
+    1920,
+  )
+  const ray = new T.Vector3(x / 540 - 1, 1 - y / 960, 0.5).applyMatrix4(
+    cam.projectionMatrixInverse,
+  )
+  cam.position
+    .copy(anchor)
+    .add(ray.multiplyScalar(z / ray.z).applyQuaternion(cam.quaternion))
+  cam.updateMatrixWorld(true)
+  return cam
+}
+// Smooth acceleration and deceleration around a longer constant-speed land section.
+function road(t) {
+  t = clamp(t)
+  const a = 0.21,
+    ramp = (q) =>
+      (q - (a / Math.PI) * Math.sin((q * Math.PI) / a)) / (2 * (1 - a))
+  if (t < a) return ramp(t)
+  if (t > 1 - a) return 1 - ramp(1 - t)
+  return (t - a / 2) / (1 - a)
+}
+export function travel(l, elapsed) {
+  const t = clamp(elapsed / l.move)
+  const ferry = track(l).ferry
+  if (!ferry) return l.mode === 'F' ? ease(t) : road(t)
+  // Use 30% for boarding approach, 50% for crossing, 20% for onward driving.
+  const [p, q] = ferry
+  if (t < 0.3) return p * road(t / 0.3)
+  if (t < 0.8) return mix(p, q, (t - 0.3) / 0.5)
+  return mix(q, 1, road((t - 0.8) / 0.2))
+}
+function satellite(l) {
+  return l?.layer ?? null
+}
+export function follow(l, elapsed) {
+  const u = travel(l, elapsed),
+    arr = elapsed - l.move
+  let cam = pose(l, u),
+    start = satellite(l),
+    stop = start,
+    blend = 0
+  const next = legs[l.id + 1],
+    prev = legs[l.id - 1]
+  if (arr > l.hold * 0.42 && next) {
+    const t = ease(
+      (arr - l.hold * 0.42) /
+        (l.hold * 0.58 + Math.min(4, next.cameraMove * 0.19)),
+    )
+    stop = satellite(next)
+    blend = t
+    cam = transition(cam, pose(next, 0), point(l.b), t)
+  } else if (prev && elapsed < Math.min(4, l.cameraMove * 0.19)) {
+    const t = ease(
+      (elapsed + prev.hold * 0.58) /
+        (prev.hold * 0.58 + Math.min(4, l.cameraMove * 0.19)),
+    )
+    start = satellite(prev)
+    blend = t
+    cam = transition(pose(prev, 1), cam, point(l.a), t)
+  }
+  cam.userData = {
+    region: start || stop,
+    weight: start ? (stop ? 1 : 1 - blend) : stop ? blend : 0,
+  }
+  return cam
+}
+function trace(l, t, cam) {
+  const { samples, path, fractions } = track(l)
+  const n = fractions ? fractions.findIndex((f) => f >= t) : Math.ceil(t * 100)
+  const pts = samples
+    .slice(0, n)
+    .concat([path(t)])
+    .map((p) => screen(p, cam))
+  return pts
+    .map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2))
+    .join('')
+}
+function Line({ d, c, flight, width, opacity = 1 }) {
+  return (
+    <g
+      opacity={opacity}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray={flight ? undefined : width > 4 ? '17 15' : '6 6'}
+    >
+      <path d={d} stroke="#031425" strokeWidth={width + 5} opacity=".58" />
+      <path
+        d={d}
+        stroke={c}
+        strokeWidth={width * 2.8}
+        opacity=".4"
+        filter="url(#glow)"
+      />
+      <path d={d} stroke={c} strokeWidth={width} />
+      {flight && (
+        <path d={d} stroke="white" strokeWidth={width * 0.31} opacity=".72" />
+      )}
+    </g>
+  )
+}
+const Defs = () => (
+  <defs>
+    <filter
+      id="glow"
+      x="-50%"
+      y="-100%"
+      width="200%"
+      height="300%"
+      filterUnits="userSpaceOnUse"
+    >
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+  </defs>
+)
+function Dot({ p, c, r = 9, ring = false }) {
+  return (
+    <g transform={`translate(${p[0]} ${p[1]})`}>
+      {ring && (
+        <>
+          <circle r={r * 2.8} fill={c} opacity=".23" />
+          <circle r={r * 2} stroke={c} strokeWidth="2.5" fill="none" />
+        </>
+      )}
+      <circle r={r + 2} fill="#03172e" />
+      <circle r={r} fill="white" />
+      <circle r={r * 0.69} fill={c} />
+    </g>
+  )
+}
+export function AllRoutes({ cam, alpha = 1 }) {
+  const visible = legs.filter(
+    (l) => cities[l.a] && cities[l.b] && l.mode !== '?',
+  )
+  const stations = new Map()
+  visible.forEach((l) => stations.set(l.b, l.color))
+  return (
+    <svg
+      width="1080"
+      height="1920"
+      style={{ position: 'absolute', opacity: alpha }}
+    >
+      <Defs />
+      {visible.map((l) => (
+        <Line
+          key={l.id}
+          d={trace(l, 1, cam)}
+          c={l.color}
+          flight={l.mode === 'F'}
+          width={l.mode === 'F' ? 5 : 3}
+        />
+      ))}
+      {Array.from(stations).map(([b, c]) =>
+        b !== config.home ? (
+          <Dot key={b} p={screen(point(b), cam)} c={c} r={5} />
+        ) : null,
+      )}
+      <Dot p={screen(point(config.home), cam)} c="#ffcf70" r={12} ring />
+    </svg>
+  )
+}
+export function current(l, t, cam) {
+  const { path } = track(l),
+    [x, y] = screen(path(t), cam)
+  const dt = l.mode === 'F' ? 0.0004 : 0.034
+  const [xa, ya] = screen(path(t - dt), cam),
+    [xb, yb] = screen(path(t + dt), cam)
+  return { x, y, angle: Math.atan2(yb - ya, xb - xa) / rad + 90 }
+}
+export function Live({ l, cam, elapsed }) {
+  const c = l.color,
+    flight = l.mode === 'F',
+    u = travel(l, elapsed),
+    stay = elapsed - l.move
+  const p = current(l, u, cam),
+    origin = screen(point(l.a), cam),
+    dest = screen(point(l.b), cam)
+  const size = flight ? 88 : 64 + 12 * clamp(l.d / 250),
+    r = flight ? 11 : 9
+  const visited = Array.from(new Set(legs.slice(0, l.id).map((k) => k.b)))
+    .filter((n) => cities[n] && n !== l.a && n !== l.b)
+    .map((n) => screen(point(n), cam))
+    .filter(
+      ([x, y]) =>
+        x > 42 &&
+        x < 1038 &&
+        y > 552 &&
+        y < 1303 &&
+        Math.hypot(x - p.x, y - p.y) > size * 0.6,
+    )
+  const vis = ease((stay + 1) / 3) * ease((l.hold * 0.73 - stay) / 3)
+  const opacity = 1 - ease((stay - l.hold * 0.44) / (l.hold * 0.4))
+  const section = track(l)
+  const onFerry =
+    section.ferry && u >= section.ferry[0] && u <= section.ferry[1]
+  return (
+    <>
+      <svg width={1080} height={1920} style={{ position: 'absolute' }}>
+        <Defs />
+        {visited.map((p, i) => (
+          <Dot key={i} p={p} c="#99b3cd" r={5} />
+        ))}
+        <g opacity={opacity}>
+          <Line
+            d={trace(l, 1, cam)}
+            c="#e3f4ff"
+            width={flight ? 3 : 3.6}
+            flight={flight}
+            opacity={0.46}
+          />
+          <Line
+            d={trace(l, u, cam)}
+            c={c}
+            width={flight ? 7.5 : 6.2}
+            flight={flight}
+          />
+          <Dot p={origin} c={c} r={r} />
+        </g>
+        <Dot p={dest} c={c} r={r} ring={stay < 0} />
+        {section.ferry?.map((t) => (
+          <Dot key={t} p={screen(section.path(t), cam)} c={c} r={7} />
+        ))}
+        <Vehicle
+          {...p}
+          mode={onFerry ? 'B' : l.mode}
+          color={c}
+          size={onFerry ? 88 : size}
+        />
+      </svg>
+      {vis > 0 && (
+        <Sign
+          name={l.b}
+          x={dest[0]}
+          y={dest[1]}
+          c={c}
+          opacity={vis}
+          route={track(l).samples.map((p) => screen(p, cam))}
+        />
+      )}
+    </>
+  )
+}

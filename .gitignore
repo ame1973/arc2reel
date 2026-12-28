@@ -1,0 +1,9 @@
+node_modules/
+.work/
+out/
+private/
+.env*
+*.mp4
+*.zip
+*.log
+.DS_Store

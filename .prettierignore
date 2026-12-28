@@ -1,0 +1,7 @@
+assets/
+licenses/
+LICENSE
+package-lock.json
+private/
+out/
+.work/
