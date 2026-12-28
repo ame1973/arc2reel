@@ -19,9 +19,16 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-      - name: Check release tag against package and lockfile
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+      - name: Require a matching version tag on the master tip
+        if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          master=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')
+          if [[ "$(git rev-parse HEAD)" != "$master" ]]; then
+            echo '::error::Release tags must point to the latest commit on master.'
+            exit 1
+          fi
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict'
           import { readFileSync } from 'node:fs'
@@ -37,7 +44,7 @@ jobs:
       - run: npm run validate
 
   render:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v'))
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -88,6 +95,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$GITHUB_REF_NAME"
+          # Rendering takes time. Neither master nor the tag may move off the tested commit.
+          tested=$(git rev-parse HEAD)
+          master=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.sha')
+          if [[ "$tested" != "$master" || "$tested" != "$tagged" ]]; then
+            echo '::error::The tested commit, release tag and master tip must still match.'
+            exit 1
+          fi
           flags=()
           if [[ "$tag" == *-* ]]; then flags+=(--prerelease --latest=false); fi
           gh release create "$tag" "ArcToReel-$tag.zip" SHA256SUMS \
