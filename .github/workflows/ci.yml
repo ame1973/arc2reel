@@ -1,9 +1,18 @@
 name: CI
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Serialize master from planning through publication, not just the final write.
+concurrency:
+  group: ci-${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'release-master' || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   validate:
@@ -19,91 +28,120 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-      - name: Require a matching version tag on the master tip
-        if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          master=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')
-          if [[ "$(git rev-parse HEAD)" != "$master" ]]; then
-            echo '::error::Release tags must point to the latest commit on master.'
-            exit 1
-          fi
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict'
-          import { readFileSync } from 'node:fs'
-          const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
-          const tag = process.env.GITHUB_REF_NAME
-          assert.match(tag, /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:alpha|beta|rc)\.(?:0|[1-9]\d*))?$/)
-          const lock = read('package-lock.json')
-          for (const pkg of [read('package.json'), lock, lock.packages['']]) {
-            assert.equal(`v${pkg.version}`, tag, 'Tag must match the package and lockfile versions')
-          }
-          JS
       - run: npm ci
       - run: npm run validate
+      - name: Test release rules in isolation
+        if: matrix.node-version == '24.x'
+        run: |
+          npm ci --prefix .github/release --legacy-peer-deps --ignore-scripts
+          node --test .github/release/plan.test.mjs
 
-  render:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v'))
+  prepare:
+    name: Plan release and verify demos
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master' && !github.event.deleted)
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24.x'
           cache: npm
-      - run: npm ci
-      - name: Install FFmpeg and Chromium libraries
+      - name: Install standalone release tools
+        if: github.ref == 'refs/heads/master'
+        run: npm ci --prefix .github/release --legacy-peer-deps --ignore-scripts
+      - name: Determine version and notes from published releases and commits
+        id: plan
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/release/plan.mjs
+      - name: Stamp the version in this checkout only
+        if: steps.plan.outputs.version != ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
         run: |
+          npm version "$VERSION" --no-git-tag-version --ignore-scripts --allow-same-version
+          git add -- package.json package-lock.json
+      - name: Install rendering dependencies
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.version != ''
+        run: |
+          npm ci
           sudo apt-get update
           sudo apt-get install -y ffmpeg libnss3 libatk-bridge2.0-0t64 libgbm1 libasound2t64
       - name: Render and verify both demos
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.version != ''
         run: |
           for input in examples/demo.json examples/demo.zh-TW.json; do
             npm run render -- "$input"
             npm run verify -- "$input"
           done
-
-  release:
-    name: Publish GitHub Release
-    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
-    needs: [validate, render]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    concurrency: release-${{ github.ref }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Package the tested revision and checksum
+      - name: Package the tested source and checksum
+        if: github.event_name == 'push' && steps.plan.outputs.version != ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
         run: |
-          name="ArcToReel-${GITHUB_REF_NAME}"
-          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD -- \
+          name="ArcToReel-v$VERSION"
+          mkdir release-assets
+          git archive --format=zip --prefix="$name/" -o "release-assets/$name.zip" "$(git write-tree)" -- \
             .github .gitignore .editorconfig .prettierrc.json .prettierignore .gitattributes \
             assets docs examples licenses scripts src studio tests \
             LICENSE README*.md CONTRIBUTING*.md NOTICE*.md eslint.config.mjs package*.json
+          mv release-notes.md release-assets/
+          cd release-assets
           unzip -tq "$name.zip"
           sha256sum "$name.zip" > SHA256SUMS
-      - name: Publish the existing tag with generated release notes
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && steps.plan.outputs.version != ''
+        with:
+          name: release-${{ github.sha }}-${{ steps.plan.outputs.version }}
+          path: release-assets/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          compression-level: 0
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && !github.event.deleted && needs.prepare.outputs.version != ''
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ github.sha }}-${{ needs.prepare.outputs.version }}
+          path: release-assets
+      - name: Tag the verified master commit and publish its assets
+        working-directory: release-assets
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          tag="$GITHUB_REF_NAME"
-          # Rendering takes time. Neither master nor the tag may move off the tested commit.
-          tested=$(git rev-parse HEAD)
-          master=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')
-          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.sha')
-          if [[ "$tested" != "$master" || "$tested" != "$tagged" ]]; then
-            echo '::error::The tested commit, release tag and master tip must still match.'
-            exit 1
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          zip="ArcToReel-$tag.zip"
+          sha256sum --check SHA256SUMS
+          api="repos/$GITHUB_REPOSITORY/git"
+          master=$(gh api "$api/ref/heads/master" --jq '.object.sha')
+          if [[ "$master" != "$GITHUB_SHA" ]]; then
+            echo 'Master advanced during verification. The newer run will include these changes.'
+            exit 0
           fi
-          flags=()
-          if [[ "$tag" == *-* ]]; then flags+=(--prerelease --latest=false); fi
-          gh release create "$tag" "ArcToReel-$tag.zip" SHA256SUMS \
-            --verify-tag --generate-notes --title "ArcToReel $tag" "${flags[@]}"
+          # Never move a tag. A retry can reuse a tag only on this exact commit.
+          if ! gh api "$api/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent; then
+            tagged=$(gh api "$api/ref/tags/$tag" --jq '.object.sha')
+            [[ "$tagged" == "$GITHUB_SHA" ]] || { echo '::error::Conflicting release tag'; exit 1; }
+          fi
+          gh release create "$tag" "$zip" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --notes-file release-notes.md --title "ArcToReel $tag"
