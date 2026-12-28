@@ -4,6 +4,8 @@ out/
 private/
 .env*
 *.mp4
+!/docs/demo-preview.mp4
+!/docs/demo-preview.zh-TW.mp4
 *.zip
 *.log
 .DS_Store

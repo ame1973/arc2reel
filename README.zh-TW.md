@@ -4,7 +4,20 @@
 
 用一份 JSON 行程，在本機製作直式 3D 旅行回顧。ArcToReel 會繪出航線、沿鐵路和公路移動，並統計到訪次數與累計公里數。地圖、旗幟及字型都從本機載入，不需要地圖 API 金鑰。
 
-輸出為 **1080 × 1920、30 fps 的 MP4**（H.264、`yuv420p`），附靜音的立體聲 AAC 音軌。影片範本採用繁體中文與英文標籤。[9 秒示範行程](examples/demo.json)從台北出發，經釜山、大田、首爾返回台北。地面路線為手繪示意，不能用於導航。
+**觀看示範影片（20 秒，MP4）：** [繁體中文](docs/demo-preview.zh-TW.mp4) · [English](docs/demo-preview.mp4)
+
+![繁中示範影片：兩趟行程總覽、飛往釜山、搭火車前往大田、搭渡輪橫渡有明海](docs/demo-preview.zh-TW.jpg)
+
+[繁體中文預覽](docs/demo-preview.zh-TW.jpg) · [English preview](docs/demo-preview.jpg) · 地球影像：NASA Earth Observatory (Blue Marble: Next Generation)。[素材出處](NOTICE.zh-TW.md)
+
+**20 秒示範影片**記錄了兩趟從台北出發的旅行。路線為手繪示意，不能用於導航。
+
+| 行程 | 路線 | 亮點 |
+| --- | --- | --- |
+| 春日韓國 | 台北 → 釜山 → 大田 → 首爾 → 台北 | 搭火車北上，再開車進入首爾。 |
+| 秋遊九州 | 台北 → 長崎 → 熊本 → 台北 | 開車到港口，搭渡輪橫渡有明海，下船後繼續開車。 |
+
+[繁體中文](examples/demo.zh-TW.json)與[英文](examples/demo.json)範例都會輸出 **1080 × 1920、30 fps 的 MP4**（H.264、`yuv420p`），附靜音的立體聲 AAC 音軌。
 
 ## 試跑範例
 
@@ -15,7 +28,7 @@ npm ci
 npm run check
 ```
 
-預期結果是 **1 趟、3 個地點、4 個路段、270 格**。這一步會檢查行程和本機素材，不會開啟瀏覽器或編碼影片。
+預期結果是 **2 趟、5 個地點、7 個路段、600 格**。這一步會檢查行程和本機素材，不會開啟瀏覽器或編碼影片。未指定檔名的指令預設使用英文範例。
 
 預覽和渲染時，Remotion 首次執行可能會下載 Chrome Headless Shell。Linux 另需安裝 [Chromium 系統相依套件](https://www.remotion.dev/docs/miscellaneous/linux-dependencies)。渲染和驗證前，請確認 `PATH` 中有 `ffmpeg` 和 `ffprobe`，且 FFmpeg 支援 `libx264`、AAC、`lavfi` 及 `blackframe`。
 
@@ -31,9 +44,17 @@ npm run verify
 | `render` | 開啟 `out/demo/demo.mp4`。`credits` 的文字會寫入 MP4 註解與 `out/demo/credits.txt`。 |
 | `verify` | 檢查編碼、尺寸、幀率、格數、時長、靜音軌及近乎全黑的畫格。不檢查排版或路線是否正確。 |
 
+要製作繁中版，請指定中文行程檔。兩個版本會分別輸出至 `out/demo/` 和 `out/demo.zh-TW/`，不會互相覆寫。第 414 格可以看到渡輪橫渡有明海。
+
+```sh
+npm run preview -- examples/demo.zh-TW.json 30 85 145 414 599
+npm run render -- examples/demo.zh-TW.json
+npm run verify -- examples/demo.zh-TW.json
+```
+
 ## 製作自己的影片
 
-1. 建立 `private/` 目錄。只需搭機往返時，將 [round-trip.json](examples/round-trip.json) 複製成 `private/mytrip.json`；需要混合交通方式時，改用 [demo.json](examples/demo.json)。
+1. 建立 `private/` 目錄。只需搭機往返時，將 [round-trip.json](examples/round-trip.json) 複製成 `private/mytrip.json`；需要混合交通方式時，改用 [demo.zh-TW.json](examples/demo.zh-TW.json)。
 2. 修改 `cities`、`home`、`overview` 和 `trips`。座標一律以度為單位，順序是**［經度，緯度］**。每趟從家出發，最後必須回到家。按照素材來源更新 `credits`。
 3. 執行以下指令。保留 `--`，讓 npm 將後續參數傳給腳本。
 
@@ -44,7 +65,7 @@ npm run render -- private/mytrip.json
 npm run verify -- private/mytrip.json
 ```
 
-畫格編號從 0 開始。省略編號時會抽取片頭、每種交通方式的第一個路段中段、首次抵達及最後一格。影片若已移至其他位置，可執行 `npm run verify -- private/mytrip.json path/to/movie.mp4`。
+畫格編號從 0 開始。省略編號時會抽取片頭、每種交通方式的第一個路段中段、每次渡輪航程、首次抵達及最後一格。影片若已移至其他位置，可執行 `npm run verify -- private/mytrip.json path/to/movie.mp4`。
 
 **請使用不重複且不含空格的檔名**，例如 `mytrip.json`。無論輸入檔在哪個目錄，結果都會寫入 `out/mytrip/`。同名檔案會被覆寫，先前的其他預覽圖可能仍會保留。一次只能執行一個預覽或渲染工作。
 

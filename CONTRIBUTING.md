@@ -11,7 +11,9 @@ npm ci
 npm run validate
 ```
 
-`validate` runs the Node.js tests and checks both example itineraries against the local assets. It does not download a browser or render a movie. Use `npm test` to run the tests alone. `npm run check -- path/to/trip.json` checks one itinerary, not code style.
+`validate` runs [ESLint](eslint.config.mjs), the Node.js tests and local asset checks for all three example files. It does not download a browser or render a movie. Run `npm run lint` or `npm test` to isolate failures. `npm run check -- path/to/trip.json` checks one itinerary, not code style.
+
+[GitHub Actions](.github/workflows/ci.yml) runs `validate` on Node.js 24 and 26 for pushes and pull requests. To also render and verify the demo on Node.js 24, choose **Actions → CI → Run workflow**. The manual job uses the bundled itinerary and does not publish the MP4.
 
 For changes to the camera, labels or rendering, follow the [rendering setup](README.md), then run:
 
@@ -22,6 +24,16 @@ npm run verify
 ```
 
 Inspect the cover, one frame per transport mode, an arrival and the last frame. Check for cropped text, mismatched route endpoints and unexpected camera jumps. Include the frame numbers you checked in your pull request.
+
+### Refresh the README images and videos
+
+After rendering the English demo above, render the Chinese version and build both sets of media. `preview:docs` re-encodes the full videos for web playback, verifies the results and extracts frames 30, 85, 145 and 414. Review the four `docs/demo-preview*` files before committing. If you change the timing, adjust the frame selection in [demo-previews.mjs](scripts/demo-previews.mjs).
+
+```sh
+npm run render -- examples/demo.zh-TW.json
+npm run verify -- examples/demo.zh-TW.json
+npm run preview:docs
+```
 
 ## Where changes belong
 
@@ -45,4 +57,4 @@ Inspect the cover, one frame per transport mode, an arrival and the last frame. 
 
 Keep changes focused. Explain the problem, expected behaviour and checks you ran. For bug reports, include the OS, Node.js and FFmpeg versions, command, error and a minimal example. Remove personal information from logs and screenshots.
 
-Run `git status --short` and `git diff --cached` before committing. Do not commit real travel histories, GPS traces, private imagery, `.work/`, `out/` or generated movies. For new assets, document the source and redistribution terms in both [notices](NOTICE.md) and update the example credits where applicable.
+Run `git status --short` and `git diff --cached` before committing. Do not commit real travel histories, GPS traces, private imagery, `.work/`, `out/` or personal movies. The only MP4 exceptions are the two public demo videos under `docs/`. For new assets, document the source and redistribution terms in both [notices](NOTICE.md) and update the example credits where applicable.

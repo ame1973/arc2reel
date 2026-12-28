@@ -4,7 +4,20 @@
 
 Turn a JSON itinerary into a vertical 3D travel recap on your computer. ArcToReel draws flights, follows train and car routes, and counts visits and kilometres. It uses local maps, flags and fonts. No map API key is needed.
 
-The output is a **1080 × 1920 MP4 at 30 fps** (H.264, `yuv420p`) with a silent stereo AAC track. The video template uses Traditional Chinese and English labels. The [nine-second demo](examples/demo.json) goes from Taipei to Busan, Daejeon and Seoul, then back to Taipei. Its ground routes are illustrative, not navigation data.
+**Watch the demo (20 s, MP4):** [English](docs/demo-preview.mp4) · [繁體中文](docs/demo-preview.zh-TW.mp4)
+
+![English demo: both trips on the globe, a flight to Busan, a train to Daejeon and a ferry across the Ariake Sea](docs/demo-preview.jpg)
+
+[English preview](docs/demo-preview.jpg) · [繁體中文預覽](docs/demo-preview.zh-TW.jpg) · Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation). [Credits](NOTICE.md)
+
+The **20-second demo** follows two trips from Taipei. The routes are illustrative, not navigation data.
+
+| Trip | Route | Highlights |
+| --- | --- | --- |
+| Korea in spring | Taipei → Busan → Daejeon → Seoul → Taipei | Follow the train north, then drive into Seoul. |
+| Kyushu in autumn | Taipei → Nagasaki → Kumamoto → Taipei | Drive to the port, cross the Ariake Sea by ferry and continue by car. |
+
+Both the [English](examples/demo.json) and [Traditional Chinese](examples/demo.zh-TW.json) examples produce a **1080 × 1920 MP4 at 30 fps** (H.264, `yuv420p`) with a silent stereo AAC track.
 
 ## Try the demo
 
@@ -15,7 +28,7 @@ npm ci
 npm run check
 ```
 
-Expect **1 trip, 3 places, 4 legs and 270 frames**. This checks the itinerary and local assets without opening a browser or encoding video.
+Expect **2 trips, 5 places, 7 legs and 600 frames**. This checks the itinerary and local assets without opening a browser or encoding video. Commands without a filename use the English demo.
 
 For previews and rendering, Remotion may download Chrome Headless Shell on first use. Linux also needs the [Chromium system libraries](https://www.remotion.dev/docs/miscellaneous/linux-dependencies). To render and verify, put `ffmpeg` and `ffprobe` on your `PATH`. Use an FFmpeg build with `libx264`, AAC, `lavfi` and `blackframe` support.
 
@@ -31,6 +44,14 @@ npm run verify
 | `render` | Open `out/demo/demo.mp4`. The `credits` text goes into the MP4 comment and `out/demo/credits.txt`. |
 | `verify` | Checks codecs, dimensions, frame rate, frame count, duration, silent audio and near-black frames. It does not check layout or route accuracy. |
 
+To render the Traditional Chinese version instead, pass its JSON file. The two versions have separate output folders (`out/demo/` and `out/demo.zh-TW/`). Preview frame 414 to see the ferry crossing.
+
+```sh
+npm run preview -- examples/demo.zh-TW.json 30 85 145 414 599
+npm run render -- examples/demo.zh-TW.json
+npm run verify -- examples/demo.zh-TW.json
+```
+
 ## Make your own recap
 
 1. Create a `private/` directory. Copy [round-trip.json](examples/round-trip.json) to `private/mytrip.json` for two flights, or start from [demo.json](examples/demo.json) for mixed transport.
@@ -44,7 +65,7 @@ npm run render -- private/mytrip.json
 npm run verify -- private/mytrip.json
 ```
 
-Frame numbers start at 0. Omit them to sample the intro, the first leg of each transport type, the first arrival and the last frame. To verify a moved file, use `npm run verify -- private/mytrip.json path/to/movie.mp4`.
+Frame numbers start at 0. Omit them to sample the intro, the first leg of each transport type, each ferry crossing, the first arrival and the last frame. To verify a moved file, use `npm run verify -- private/mytrip.json path/to/movie.mp4`.
 
 **Use a unique filename** such as `mytrip.json` without spaces. Output goes to `out/mytrip/` regardless of the input directory. Reusing a name overwrites matching files; old previews may remain. Run only one preview or render at a time.
 
