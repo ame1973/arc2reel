@@ -13,8 +13,15 @@ import { clamp } from './Globe'
 const base = '#08172d',
   ice = '#c2d9ee',
   gold = '#ffce75'
+const english = config.language === 'en'
+const bilingual = config.language == null
+const cityName = (key) => (english ? cities[key][0] : key)
+const tripCount = (n) => `${n} ${english ? (n === 1 ? 'trip' : 'trips') : '趟'}`
+const modeNames = english
+  ? { F: 'Flight', T: 'Train', C: 'Car', B: 'Car + ferry' }
+  : { F: '飛機', T: '火車', C: '汽車', B: '汽車＋渡輪' }
 export const format = (n) =>
-  Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '待確認'
+  Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—'
 const Flag = ({ id, w = 46 }) => (
   <Img
     src={staticFile(id + '.svg')}
@@ -133,8 +140,9 @@ export function Vehicle({ mode, color: c, x, y, angle, size }) {
 }
 export function labelPosition(name, x, y, route) {
   const [en] = cities[name]
-  const w = Math.max(276, name.length * 49 + 164, en.length * 17 + 144),
-    h = 126
+  const width = cityName(name).length * (english ? 31 : 49)
+  const w = Math.max(276, width + 164, bilingual ? en.length * 17 + 144 : 0)
+  const h = bilingual ? 126 : 104
   const choices = [
     [0, -1],
     [0, 1],
@@ -223,18 +231,13 @@ export function Sign({ name, x, y, c, opacity, route }) {
         <Flag id={flag} w={62} />
         <div>
           <div style={{ fontSize: 49, fontWeight: 820, lineHeight: 1.15 }}>
-            {name}
+            {cityName(name)}
           </div>
-          <div
-            style={{
-              fontWeight: 550,
-              fontSize: 26,
-              color: ice,
-              lineHeight: 1.35,
-            }}
-          >
-            {en}
-          </div>
+          {bilingual && (
+            <div style={{ fontWeight: 550, fontSize: 26, color: ice }}>
+              {en}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -293,7 +296,7 @@ export function Regions({ data }) {
                   marginLeft: 7,
                 }}
               >
-                趟
+                {english ? (data[id] === 1 ? 'trip' : 'trips') : '趟'}
               </span>
             </span>
           </div>
@@ -315,6 +318,10 @@ export const Shade = ({ cover }) => (
 )
 export function Head({ l, progress, themeOpacity }) {
   const c = l.color
+  const from = cityName(l.a)
+  const to = cityName(l.b)
+  const letters = from.length + to.length
+  const size = Math.min(82, 770 / (letters * (english ? 0.63 : 1)))
   return (
     <div style={{ position: 'absolute', top: 220, left: 70, right: 70 }}>
       <div style={{ ...row, gap: 12 }}>
@@ -362,7 +369,7 @@ export function Head({ l, progress, themeOpacity }) {
               fontWeight: 800,
             }}
           >
-            第 {l.i + 1} 趟
+            {english ? `Trip ${l.i + 1}` : `第 ${l.i + 1} 趟`}
           </span>
           <span
             style={{
@@ -390,13 +397,14 @@ export function Head({ l, progress, themeOpacity }) {
         style={{
           ...row,
           gap: 36,
-          fontSize: 82,
+          fontSize: size,
+          height: 100,
           fontWeight: 820,
           lineHeight: 1.21,
           marginTop: 24,
         }}
       >
-        {l.a}
+        {from}
         <svg width="85" height="46">
           <path
             d="M3 23H78M58 3L79 23L58 43"
@@ -407,7 +415,7 @@ export function Head({ l, progress, themeOpacity }) {
             strokeLinejoin="round"
           />
         </svg>
-        {l.b}
+        {to}
       </div>
       <div
         style={{
@@ -418,7 +426,9 @@ export function Head({ l, progress, themeOpacity }) {
           letterSpacing: 1,
         }}
       >
-        {cities[l.a][0]}&ensp;→&ensp;{cities[l.b][0]}
+        {bilingual
+          ? `${cities[l.a][0]} → ${cities[l.b][0]}`
+          : `${modeNames[l.ferry ? 'B' : l.mode]}  ·  ${format(l.d)} km`}
         {l.note && (
           <span
             style={{
@@ -449,7 +459,9 @@ export function Foot({ l, km, arrived }) {
     >
       <div style={{ ...row, justifyContent: 'space-between', height: 110 }}>
         <div>
-          <div style={{ fontSize: 34, fontWeight: 720 }}>累計公里</div>
+          <div style={{ fontSize: 34, fontWeight: 720 }}>
+            {english ? 'Distance so far' : '累計公里'}
+          </div>
         </div>
         <div
           style={{
@@ -497,8 +509,11 @@ export function Cover({ end }) {
           y={320}
           style={{ fontSize: 93, fontWeight: 870, letterSpacing: -1 }}
         >
-          我的 {config.year} 飛了{' '}
-          <span style={{ color: gold }}>{trips.length}</span> 趟
+          {english ? (
+            <>My <span style={{ color: gold }}>{config.year}</span> travels</>
+          ) : (
+            <>我的 {config.year} 飛了 <span style={{ color: gold }}>{trips.length}</span> 趟</>
+          )}
         </Center>
         <Center
           y={465}
@@ -509,8 +524,10 @@ export function Cover({ end }) {
             fontWeight: 500,
           }}
         >
-          My {config.year} · {trips.length}{' '}
-          {trips.length === 1 ? 'trip' : 'trips'} from {cities[config.home][0]}
+          {bilingual && `My ${config.year} · `}
+          {english || bilingual
+            ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'} from ${cities[config.home][0]}`
+            : `從${config.home}出發，走訪 ${places.size} 個地點`}
         </Center>
         <Center y={1433}>
           <div
@@ -523,17 +540,12 @@ export function Cover({ end }) {
             }}
           >
             <Flag id={cities[config.home][3]} w={64} />
-            {config.home}
-            <span
-              style={{
-                color: ice,
-                fontSize: 34,
-                fontWeight: 480,
-                letterSpacing: 1,
-              }}
-            >
-              {cities[config.home][0]}
-            </span>
+            {cityName(config.home)}
+            {bilingual && (
+              <span style={{ color: ice, fontSize: 34, fontWeight: 480 }}>
+                {cities[config.home][0]}
+              </span>
+            )}
           </div>
         </Center>
         <Center
@@ -553,8 +565,8 @@ export function Cover({ end }) {
   return (
     <>
       <Center y={224} style={{ fontSize: 59, fontWeight: 760 }}>
-        {trips.length} 趟 <span style={{ color: gold }}>·</span> {places.size}{' '}
-        個地點
+        {tripCount(trips.length)} <span style={{ color: gold }}>·</span>{' '}
+        {places.size} {english ? (places.size === 1 ? 'place' : 'places') : '個地點'}
       </Center>
       <Center
         y={305}
@@ -568,7 +580,7 @@ export function Cover({ end }) {
             </span>
           </>
         ) : (
-          <span style={{ fontSize: 80 }}>總公里待確認</span>
+          <span style={{ fontSize: 80 }}>{english ? 'Distance unavailable' : '總公里待確認'}</span>
         )}
       </Center>
 
@@ -576,7 +588,7 @@ export function Cover({ end }) {
         <Regions data={counts} />
       </div>
       <Center y={1425} style={{ fontWeight: 800, fontSize: 64 }}>
-        {config.year + 1}，繼續看世界
+        {english ? `See you in ${config.year + 1}` : `${config.year + 1}，繼續看世界`}
       </Center>
       <Center
         y={1528}
@@ -587,7 +599,9 @@ export function Cover({ end }) {
           letterSpacing: 1.3,
         }}
       >
-        Keep seeing the world in {config.year + 1}
+        {bilingual
+          ? `Keep seeing the world in ${config.year + 1}`
+          : `${cityName(config.home)} · ${config.year}`}
       </Center>
     </>
   )

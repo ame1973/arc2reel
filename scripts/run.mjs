@@ -205,7 +205,9 @@ try {
       '-b:a',
       '128k',
       '-metadata',
-      'title=我的 ' + config.year + ' 飛了 ' + config.trips.length + ' 趟',
+      config.language === 'en'
+        ? `title=My ${config.year} travels from ${config.cities[config.home].en}`
+        : `title=我的 ${config.year} 飛了 ${config.trips.length} 趟`,
       '-metadata',
       'comment=' + config.credits,
       '-movflags',

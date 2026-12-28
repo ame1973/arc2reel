@@ -4,6 +4,12 @@ import { readFileSync } from 'node:fs'
 import { compile, distance, R } from '../src/plan.mjs'
 const sample = () =>
   JSON.parse(readFileSync(new URL('../examples/demo.json', import.meta.url)))
+test('language is optional but must be supported when specified', () => {
+  const doc = sample()
+  delete doc.language
+  assert.doesNotThrow(() => compile(doc))
+  assert.throws(() => compile({ ...doc, language: 'invalid' }), /language/)
+})
 test('shorter arc across the antimeridian', () => {
   assert.ok(
     Math.abs(distance([179, 0], [-179, 0]) - (2 * Math.PI * R) / 180) < 1e-8,

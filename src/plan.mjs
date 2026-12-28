@@ -163,6 +163,10 @@ export function compile(doc) {
   const totalFrames = duration(doc.seconds, 'seconds', 1)
   const outroStart = totalFrames - outroFrames
   check(positive(doc.year), 'Invalid year')
+  check(
+    doc.language == null || ['en', 'zh-TW'].includes(doc.language),
+    'Invalid language: use en or zh-TW',
+  )
   check(coord(doc.overview), 'Invalid overview: expected [longitude, latitude]')
   check(name(doc.credits), 'Missing credits')
   checkMaps(maps)
