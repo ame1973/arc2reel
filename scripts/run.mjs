@@ -72,6 +72,9 @@ const shots = [
             .map((mode) => legs.find((l) => l.mode === mode))
             .filter(Boolean)
             .map((l) => l.start + Math.floor(l.move / 2)),
+          ...legs
+            .filter((leg) => leg.ferry)
+            .map((leg) => leg.start + Math.floor(leg.move * 0.55)),
           legs[0].arrive + Math.floor(legs[0].hold * 0.4),
           totalFrames - 1,
         ],

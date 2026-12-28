@@ -13,7 +13,7 @@ Run commands from the repository root. Start with `npm run check` for the demo, 
 | `Line must match station pins` | Check longitude first, line direction and both endpoints. Use the station `pin` if present. Reverse the vertex order for a return journey and update any ferry indices. |
 | `Timeline budget mismatch` | Compare available and reserved frames. Lengthen the video or shorten holds if over budget. If under budget with fixed durations, remove one `frames` setting to absorb the difference. |
 | Missing map or flag | Check spelling and case. A sibling `maps/` directory disables fallback to `assets/` for all maps. Use an installed two-letter flag code. |
-| `Invalid frame selection` | Use integers from 0 to the reported frame count minus one. The last demo frame is 269. |
+| `Invalid frame selection` | Use integers from 0 to the reported frame count minus one. The last demo frame is 599. |
 
 ## Preview and render
 

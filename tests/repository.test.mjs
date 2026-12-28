@@ -63,7 +63,7 @@ test('itinerary snippets compile when applied to the demo', () => {
   const guide = read('docs/itinerary.md')
   const snippets = [...guide.matchAll(/```json\n([\s\S]*?)```/g)]
   const [car, maps] = snippets.map(([, json]) => JSON.parse(json))
-  const doc = JSON.parse(read('examples/demo.json'))
+  const doc = JSON.parse(read('examples/demo.zh-TW.json'))
   doc.trips[0].legs[2] = { ...car, layer: 'seoul' }
   doc.maps = maps
   assert.deepEqual(compile(doc).legs[2].ferry, [1, 2])

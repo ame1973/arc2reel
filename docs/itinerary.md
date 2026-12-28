@@ -2,7 +2,11 @@
 
 [Home](../README.md) · **English** · [繁體中文](itinerary.zh-TW.md)
 
-Start with [two flights](../examples/round-trip.json) or [a flight, train, car and return flight](../examples/demo.json). Save UTF-8 JSON without comments or trailing commas. Run `npm run check -- private/mytrip.json` after editing. Error paths such as `trips[0].legs[2]` mean the third leg of the first trip.
+Start with [two flights](../examples/round-trip.json) or the full [English](../examples/demo.json) or [Traditional Chinese](../examples/demo.zh-TW.json) demo. Save UTF-8 JSON without comments or trailing commas. Run `npm run check -- private/mytrip.json` after editing. Error paths such as `trips[0].legs[2]` mean the third leg of the first trip.
+
+## Display language
+
+Set the optional top-level `language` to `"en"` for English labels and city `en` names, or `"zh-TW"` for Traditional Chinese labels and city keys. Localized layouts show transport and leg distance under the route. Supply your own translated titles, notes, region names and credits. Omit `language` to keep the original bilingual layout, as in the two-flight example.
 
 ## Required fields
 
@@ -37,7 +41,7 @@ A leg starts at the previous stop. Set `to` to a different city key and `mode` t
 | `ferry` | Car only. Two increasing, zero-based vertex indices for boarding and leaving the ferry. |
 | `layer` | Optional key in `maps.layers` for a closer view. |
 
-For example, replace the demo's Daejeon → Seoul leg with the following **illustrative** car leg. The icon switches to a ferry between the two middle vertices. Supply your own licensed route data for a real crossing.
+The second trip in both demos switches from car to ferry between vertices 10 and 11, then back to car. For a smaller **illustrative** example, replace the Daejeon → Seoul leg in the [Chinese demo](../examples/demo.zh-TW.json) with the following geometry. Use `"to": "Seoul"` for the English demo. Supply your own licensed route data for a real crossing.
 
 ```json
 {
@@ -70,7 +74,7 @@ Seconds round independently to the nearest frame at 30 fps. The maximum is 1,800
 
 ## Maps
 
-The bundled `earth.jpg` is 4096 × 2048. `korea.jpg` is a 1920 × 2160 regional crop. They work unchanged for both examples. For a custom itinerary at `private/mytrip.json`, the presence of **`private/maps/` replaces the entire `assets/` map lookup**. Copy every referenced map there, including any bundled maps you still use. The font and flags stay in their original locations.
+The bundled `earth.jpg` is 4096 × 2048. `korea.jpg` is a 1920 × 2160 regional crop. They work unchanged for all three example files. For a custom itinerary at `private/mytrip.json`, the presence of **`private/maps/` replaces the entire `assets/` map lookup**. Copy every referenced map there, including any bundled maps you still use. The font and flags stay in their original locations.
 
 Use north-up equirectangular imagery. Reproject Web Mercator or UTM sources first. Use relative paths with ASCII letters, digits, `_` and `-` in each component and lowercase `.jpg`, `.png` or `.webp` extensions.
 

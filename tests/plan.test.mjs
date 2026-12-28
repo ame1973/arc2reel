@@ -2,14 +2,48 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { compile, distance, R } from '../src/plan.mjs'
-const sample = () =>
-  JSON.parse(readFileSync(new URL('../examples/demo.json', import.meta.url)))
+const demo = (suffix = '') =>
+  JSON.parse(readFileSync(new URL(`../examples/demo${suffix}.json`, import.meta.url)))
+
+// Isolate the Korea loop and use a short, fixed budget for timing tests.
+function sample() {
+  const doc = demo('.zh-TW')
+  doc.seconds = 9
+  doc.trips = [doc.trips[0]]
+  doc.trips[0].hold = 13
+  delete doc.regions.jp
+  return doc
+}
+
+test('English and Chinese demos animate the same two round trips', () => {
+  const en = demo()
+  const zh = demo('.zh-TW')
+  assert.equal(en.language, 'en')
+  assert.equal(zh.language, 'zh-TW')
+  const plan = compile(en)
+  assert.equal(plan.totalFrames, 600)
+  assert.equal(plan.places.size, 5)
+  assert.equal(plan.legs.length, 7)
+  assert.deepEqual(plan.counts, { kr: 1, jp: 1 })
+  assert.deepEqual(plan.legs[5].ferry, [10, 11])
+  const timeline = (doc) =>
+    compile(doc).legs.map((leg) => ({
+      ...leg,
+      a: doc.cities[leg.a],
+      b: doc.cities[leg.b],
+      title: Boolean(leg.title),
+      note: Boolean(leg.note),
+    }))
+  assert.deepEqual(timeline(en), timeline(zh))
+})
+
 test('language is optional but must be supported when specified', () => {
-  const doc = sample()
+  const doc = demo()
   delete doc.language
   assert.doesNotThrow(() => compile(doc))
   assert.throws(() => compile({ ...doc, language: 'invalid' }), /language/)
 })
+
 test('shorter arc across the antimeridian', () => {
   assert.ok(
     Math.abs(distance([179, 0], [-179, 0]) - (2 * Math.PI * R) / 180) < 1e-8,
