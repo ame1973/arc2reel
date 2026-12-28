@@ -227,7 +227,9 @@ async function run(action) {
       job = await request(`/api/jobs/${job.id}`)
     }
     result(job.result, preview)
-    const previewStatus = t('Preview · reduced resolution', '預覽影片 · 低解析度')
+    const previewStatus = job.cached
+      ? t('Preview · reused verified video', '預覽影片 · 已重用驗證過的影片')
+      : t('Preview · reduced resolution', '預覽影片 · 低解析度')
     $('status').textContent = preview ? previewStatus : t('Verified · saved in out/', '驗證完成，已存入 out/')
   } catch (error) {
     $('status').textContent = error.message

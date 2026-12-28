@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { extname } from 'node:path'
 import { createLookup } from './lookup.mjs'
 import { createSentinel } from './sentinel.mjs'
+import { previewCache, previewKey } from './preview-cache.mjs'
 import { compile } from '../src/plan.mjs'
 
 const host = '127.0.0.1'
@@ -100,6 +101,7 @@ export function createStudio(sentinel = createSentinel()) {
   const lookup = createLookup()
   const jobs = new Map()
   const files = new Map(assets)
+  const previews = previewCache(files)
   let busy = false
   return createServer(async (req, res) => {
     const send = (code, value) => res.writeHead(code, {
@@ -132,11 +134,15 @@ export function createStudio(sentinel = createSentinel()) {
       if (req.url === '/api/sentinel') return send(200, await sentinel(data))
       if (req.url === '/api/lookup') return send(200, await lookup(data))
       const total = validateJob(data)
+      const key = data.action === 'preview' ? previewKey(data.config) : null
+      const cached = key && previews.get(key)
+      if (cached) return send(200, { ...cached, cached: true })
       if (busy) return send(409, { error: 'Renderer busy. Wait for the current job.' })
       const job = { id: randomUUID(), phase: data.action, total }
       jobs.set(`/api/jobs/${job.id}`, job)
       busy = true
       processJob(job, data, files)
+        .then(() => previews.remember(key, job))
         .catch((error) => {
           job.error = error.message
           job.phase = 'error'
