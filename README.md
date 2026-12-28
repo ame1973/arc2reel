@@ -4,13 +4,15 @@
 
 Turn a JSON itinerary into a vertical 3D travel recap on your computer. ArcToReel draws flights, follows train and car routes, and counts visits and kilometres. It uses local maps, flags and fonts. No map API key is needed.
 
+![Demo frames: route overview, flight to Busan, train to Daejeon and ferry crossing the Ariake Sea](docs/demo-preview.jpg)
+
 <p align="center">
   <video src="docs/demo-preview.mp4" controls muted playsinline preload="metadata" width="324">
     <img src="docs/demo-preview.webp" width="324" alt="Two trips from Taipei, following flights, a train through Korea and a ferry across the Ariake Sea">
   </video>
 </p>
 
-[Full video (MP4, 20 s)](docs/demo-preview.mp4) · [Still frames](docs/demo-preview.jpg)
+[Full video (MP4, 20 s)](docs/demo-preview.mp4)
 
 Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation). [Credits](NOTICE.md)
 

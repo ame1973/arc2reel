@@ -4,13 +4,15 @@
 
 用一份 JSON 行程，在本機製作直式 3D 旅行回顧。ArcToReel 會繪出航線、沿鐵路和公路移動，並統計到訪次數與累計公里數。地圖、旗幟及字型都從本機載入，不需要地圖 API 金鑰。
 
+![示範影片截圖：行程總覽、飛往釜山、搭火車前往大田、搭渡輪橫渡有明海](docs/demo-preview.zh-TW.jpg)
+
 <p align="center">
   <video src="docs/demo-preview.zh-TW.mp4" controls muted playsinline preload="metadata" width="324">
     <img src="docs/demo-preview.zh-TW.webp" width="324" alt="兩趟從台北出發的旅行，沿途搭飛機、坐火車穿越韓國，再搭渡輪橫渡有明海">
   </video>
 </p>
 
-[完整影片（MP4，20 秒）](docs/demo-preview.zh-TW.mp4) · [靜態截圖](docs/demo-preview.zh-TW.jpg)
+[完整影片（MP4，20 秒）](docs/demo-preview.zh-TW.mp4)
 
 地球影像：NASA Earth Observatory (Blue Marble: Next Generation)。[素材出處](NOTICE.zh-TW.md)
 
