@@ -11,17 +11,17 @@
 
 **English** · [繁體中文](README.zh-TW.md) · [Studio](#quick-start) · [Command line](#command-line) · [Itinerary reference](docs/itinerary.md) · [Releases](https://github.com/ame1973/arc2reel/releases)
 
-![Four frames from the demo: route overview, flight to Busan, train to Daejeon and ferry across the Ariake Sea](docs/demo-preview.jpg)
+## Preview
 
-**Two trips in 20 seconds.** Fly from Taipei to Busan, take the train to Daejeon and drive to Seoul. In Kyushu, drive from Nagasaki to Shimabara Port, cross the Ariake Sea by ferry, then drive from Kumamoto Port into town.
+![Screenshots](docs/world-preview.jpg)
 
 <p align="center">
-  <video src="docs/demo-preview.mp4" controls muted playsinline preload="metadata" width="324">
-    <img src="docs/demo-preview.webp" width="324" alt="Animated preview of the Korea and Kyushu trips">
-  </video>
+  <img src="docs/world-preview.webp" width="324" alt="Animated 3D globe preview">
 </p>
 
-[Watch the full MP4](docs/demo-preview.mp4) · [Open the demo itinerary](examples/demo.json) · [Earth imagery: NASA Earth Observatory](NOTICE.md)
+[Watch MP4](docs/world-preview.mp4) · [Itinerary JSON](examples/world.json)
+
+[Earth imagery: NASA Earth Observatory](NOTICE.md). Contains modified Copernicus Sentinel data 2025.
 
 ## Quick start
 
@@ -32,9 +32,11 @@ npm ci
 npm run studio
 ```
 
-Open [ArcToReel Studio](http://127.0.0.1:4173/) on the same computer. Start with the sample or **Import JSON**. The language menu sets one language for both preview and export: English, Traditional Chinese, Simplified Chinese, Japanese, Spanish or French. Custom text is not automatically translated.
+Open [ArcToReel Studio](http://127.0.0.1:4173/) on the same computer. Choose **Load example** or **Import JSON**.
 
-![Studio itinerary editor with editable stops, travel and stay times, and a playable draft](docs/studio.png)
+The language menu sets one language for both preview and export: English, Traditional Chinese, Simplified Chinese, Japanese, Spanish or French. Custom text is not automatically translated.
+
+![Studio itinerary editor and video preview](docs/studio.png)
 
 | Step | What to do |
 | --- | --- |
@@ -42,7 +44,7 @@ Open [ArcToReel Studio](http://127.0.0.1:4173/) on the same computer. Start with
 | **2. Itinerary** | Choose a starting point for each trip, then add, insert or remove stops. Choose **flight, train, car, ferry or bicycle** per leg. Travel and stay times use 0.1-second steps. A stay can be zero. |
 | **3. Film settings** | Set the intro, outro, map centre and which completed routes stay visible. Choose **30 or 60 fps** and **9:16, 4:5, 1:1 or 16:9**. |
 
-**Keep one camera through a transfer.** In the Kyushu demo (12.3–15.9 s), the drive to Shimabara Port, ferry crossing and drive to Kumamoto share a fixed view. Check **Share camera with previous leg** on the second and third legs. Select **Completed routes → All completed legs in this camera group** to keep the trail visible. Use **Group imagery** to apply one satellite image to all three legs.
+**Keep one camera across stops.** Check **Share camera with previous leg** on each subsequent leg. Select **Completed routes → All completed legs in this camera group** to keep the trail visible. Use **Group imagery** to apply one satellite image to the group.
 
 The total is the intro, travel, stays and outro added together. To travel by **car → ferry → car**, add both ports as places and create three legs. Each has its own route and timing. A *place* is a stop; a *region* groups trips for the counter. The first destination’s flag sets the region unless you choose another one on a cross-border trip.
 
@@ -64,7 +66,14 @@ Studio listens only on loopback, accepts JSON up to 2 MiB and uses maps in `asse
 
 ## Command line
 
-After `npm ci`, run the English demo without starting Studio:
+After `npm ci`, pass an itinerary file to render and verify it:
+
+```sh
+npm run render -- examples/world.json
+npm run verify -- examples/world.json
+```
+
+Omit the filename to use the default itinerary:
 
 ```sh
 npm run check
@@ -80,7 +89,7 @@ npm run verify
 | `render` | Writes `out/demo/demo.mp4` and `credits.txt`. The MP4 comment includes the credits. |
 | `verify` | Checks codecs, dimensions, frame rate, frame count, duration, silent audio and near-black frames. Check layout and route accuracy yourself. |
 
-For the Traditional Chinese demo, use the following commands. Frame 420 shows the ferry crossing. Both demos have separate output folders.
+For Traditional Chinese, pass the localized itinerary:
 
 ```sh
 npm run preview -- examples/demo.zh-TW.json 30 85 145 420 599

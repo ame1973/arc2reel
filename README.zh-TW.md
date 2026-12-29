@@ -11,17 +11,17 @@
 
 [English](README.md) · **繁體中文** · [Studio](#快速開始) · [命令列](#命令列) · [行程格式](docs/itinerary.zh-TW.md) · [版本下載](https://github.com/ame1973/arc2reel/releases)
 
-![示範影片截圖：行程總覽、飛往釜山、搭火車前往大田、搭渡輪橫渡有明海](docs/demo-preview.zh-TW.jpg)
+## 預覽
 
-**20 秒回顧兩趟旅行。** 從台北飛往釜山，搭火車到大田，再開車進入首爾。到了九州，從長崎開車到島原港，搭渡輪橫渡有明海，最後從熊本港開車進市區。
+![截圖](docs/world-preview.zh-TW.jpg)
 
 <p align="center">
-  <video src="docs/demo-preview.zh-TW.mp4" controls muted playsinline preload="metadata" width="324">
-    <img src="docs/demo-preview.zh-TW.webp" width="324" alt="韓國與九州兩趟旅行的動態預覽">
-  </video>
+  <img src="docs/world-preview.zh-TW.webp" width="324" alt="3D 地球動畫預覽">
 </p>
 
-[觀看完整 MP4](docs/demo-preview.zh-TW.mp4) · [查看範例行程](examples/demo.zh-TW.json) · [地球影像：NASA Earth Observatory](NOTICE.zh-TW.md)
+[觀看 MP4](docs/world-preview.zh-TW.mp4) · [行程 JSON](examples/world.json)
+
+[地球影像：NASA Earth Observatory](NOTICE.zh-TW.md)。Contains modified Copernicus Sentinel data 2025.
 
 ## 快速開始
 
@@ -32,9 +32,11 @@ npm ci
 npm run studio
 ```
 
-在同一台電腦開啟 [ArcToReel Studio](http://127.0.0.1:4173/)，從範例開始或按「匯入 JSON」。右上角的語言選單同時決定預覽和成片語言，每次選一種：英文、繁體中文、簡體中文、日文、西班牙文或法文。自訂文字不會自動翻譯。
+在同一台電腦開啟 [ArcToReel Studio](http://127.0.0.1:4173/)，選擇「載入範例」或「匯入 JSON」。
 
-![Studio 旅程編輯器，可修改站點、移動與停留時間，右側可播放預覽影片](docs/studio.zh-TW.png)
+語言選單同時決定預覽和成片語言，每次選一種：英文、繁體中文、簡體中文、日文、西班牙文或法文。自訂文字不會自動翻譯。
+
+![Studio 行程編輯與影片預覽](docs/studio.zh-TW.png)
 
 | 步驟 | 操作 |
 | --- | --- |
@@ -42,7 +44,7 @@ npm run studio
 | **2. 旅程** | 為每趟旅程選擇出發地，再新增、插入或移除站點。每段單選**飛機、火車、汽車、渡輪或自行車**。移動和停留時間以 0.1 秒為單位，可不停留。 |
 | **3. 影片設定** | 設定片頭、片尾、地圖中心，以及要保留哪些已完成的路徑。選擇 **30 或 60 fps** 和 **9:16、4:5、1:1 或 16:9** 畫面比例。 |
 
-**換車、搭船不換鏡頭。** 九州範例的 12.3–15.9 秒，從長崎開車到島原港、搭船到熊本港、再開車到熊本，三段共用固定畫面。只要在第二、三段勾選「與上一段共用鏡頭」，再選「已完成的路徑 → 目前鏡頭群組內的所有已完成路徑」，就能保留整段足跡。按「群組衛星圖」可將同一張影像套用到三段。
+**跨站不換鏡頭。** 在後續路段勾選「與上一段共用鏡頭」，再選「已完成的路徑 → 目前鏡頭群組內的所有已完成路徑」，就能保留整段足跡。按「群組衛星圖」可將同一張影像套用到整個群組。
 
 總長由片頭、每段移動、每次停留和片尾自動加總。若要**開車 → 搭船 → 再開車**，先加入兩座碼頭，再建立三個路段，各自設定路線和時間。**地點**是路線的端點；**地區**用於統計旅程次數，預設依第一站的旗幟判定，跨國行程可另選。
 
@@ -64,7 +66,14 @@ Studio 只監聽本機，接受最多 2 MiB 的 JSON，地圖從 `assets/` 載�
 
 ## 命令列
 
-執行 `npm ci` 後，不必啟動 Studio 就能試跑英文範例：
+執行 `npm ci` 後，指定行程檔即可生成並驗證影片。若要輸出繁體中文，請將行程的 `language` 設為 `zh-TW`。
+
+```sh
+npm run render -- examples/world.json
+npm run verify -- examples/world.json
+```
+
+省略檔名即可使用預設行程：
 
 ```sh
 npm run check
@@ -80,7 +89,7 @@ npm run verify
 | `render` | 寫入 `out/demo/demo.mp4` 和 `credits.txt`，MP4 註解也會包含署名。 |
 | `verify` | 檢查編碼、尺寸、幀率、格數、時長、靜音軌和近乎全黑的畫格。排版和路線正確性仍需自行確認。 |
 
-要製作繁中版，請執行以下指令。第 420 格可以看到渡輪橫渡有明海。兩個版本使用不同的輸出目錄。
+若要使用繁體中文行程，請執行：
 
 ```sh
 npm run preview -- examples/demo.zh-TW.json 30 85 145 420 599
