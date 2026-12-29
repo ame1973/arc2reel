@@ -60,7 +60,7 @@ Studio 每次查詢前都會要求確認。「查詢經緯度」會將地名和�
 | 欄位 | 說明 |
 | --- | --- |
 | `language` | 單選 `en`（預設）、`zh-TW`、`zh-CN`、`ja`、`es`、`fr`，控制字幕、計數器和 MP4 標題。 |
-| `year`、`overview` | 正整數年份與片頭片尾的鏡頭中心座標。結尾文字使用次年。 |
+| `year`、`overview` | 正整數年份與片頭片尾的鏡頭中心座標。預設片尾標題使用次年。 |
 | `intro`、`outro` | 片頭至少 1.0 秒，片尾至少 1.3 秒。 |
 | `fps`、`aspectRatio` | 30（預設）或 60；`9:16`（1080×1920，預設）、`4:5`（1080×1350）、`1:1`（1080×1080）、`16:9`（1920×1080）。 |
 | `openingTitle`、`closingTitle` | 選填片頭、片尾標題，接受文字或翻譯物件。 |
@@ -70,13 +70,26 @@ Studio 每次查詢前都會要求確認。「查詢經緯度」會將地名和�
 | `showPreviousRoute` | `false`（預設）隱藏已完成路徑；`true` 只顯示同一趟的上一段；`"group"` 保留目前鏡頭群組內所有已完成路徑。片頭片尾一律顯示全部路線。 |
 | `maps`、`credits` | 本機地圖設定，以及不可空白的素材署名。 |
 
-地點 `name`、旅程和路段 `title` 及路段 `note` 可填共用文字或翻譯物件，例如 `{"en":"Spring","zh-TW":"春日","ja":"春"}`。物件必須有 `en` 作為備用。Studio 會編輯物件中所選語言的文字，不會自動翻譯自訂內容。遇到缺字時請安裝本機備用字型，例如 Noto Sans CJK SC 或 JP。
+### 標題與鏡頭範例
+
+在 Studio 用「匯入 JSON」開啟以下檔案，或直接在命令列指定檔名。兩份範例都只用內附地圖，將 `language` 設為 `zh-TW` 即可輸出繁體中文。
+
+- [夜航釜山](../examples/cinematic.json)：全片使用 `"theme": "midnight"` 和 `"camera": {"mode": "cinematic"}`。回程路段另設 `"camera": {"mode": "fixed"}`，可對照兩種運鏡。若路段屬於共用鏡頭群組，整組固定取景，優先於路段和全片設定。
+- [兩趟韓國之旅](../examples/recap.json)：自訂中英文片頭、片尾，開啟 `detailedRecap`。釜山到訪兩次，但只算一個地點；回台北的路段計入里程與搭機次數，不算到訪。火車路線為示意。
+
+省略 `openingTitle` 或 `closingTitle` 就會使用該欄位的自動標題。以[五趟旅行](../examples/world.json)的繁中版為例，片頭為「2026，我出發了 5 趟」，片尾為「2027，繼續看世界」。在 Studio 清空欄位即可恢復預設值；手動編輯 JSON 時請刪除欄位，不要填空字串。
+
+片頭與片尾標題、地點 `name`、旅程和路段 `title` 及路段 `note` 可填共用文字或翻譯物件，例如 `{"en":"Spring","zh-TW":"春日","ja":"春"}`。物件必須有 `en` 作為備用。Studio 會編輯物件中所選語言的文字，不會自動翻譯自訂內容。遇到缺字時請安裝本機備用字型，例如 Noto Sans CJK SC 或 JP。
+
+### 時長與里程
 
 秒數使用數字，以 0.1 秒為單位。**總長＝片頭＋每段移動＋每次停留＋片尾**。[round-trip.json](../examples/round-trip.json) 為 2 + 2 × (1 + 0.5) + 2 = 7 秒，30 fps 時共 210 格。不必另設總長，Studio 預覽影片固定為 20 fps，寬高均為原來的 40%，各段移動與停留時間不變。
 
 **里程與地點數**：影片加總相鄰站點之間的大圓距離，不是實際的公路或鐵路長度。繞路不增加里程，增加中途站則可能改變里程。每個目的地 ID 只計一次。返回該趟出發地不計入，但同一地點仍可算作另一趟的目的地。
 
 ## Sentinel-2 衛星影像
+
+地球主題先處理底圖，再疊加路段指定的真彩色衛星影像。切換主題不會移除 `layer`。若只下載影像而未套用，該路段仍使用底圖。
 
 Studio 可選用 [Copernicus Data Space 的 Sentinel Hub Process API](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Process/Examples/S2L2A.html)。下載的是以 L2A 的 B04、B03、B02 波段製作的真彩色 PNG 裁切圖，不是原始多光譜產品。
 

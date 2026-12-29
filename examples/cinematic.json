@@ -1,0 +1,28 @@
+{
+  "language": "en",
+  "year": 2026,
+  "theme": "midnight",
+  "camera": { "mode": "cinematic" },
+  "overview": [125, 30],
+  "intro": 2,
+  "outro": 2,
+  "credits": "Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation)",
+  "maps": {
+    "base": "earth.jpg",
+    "detail": { "file": "korea.jpg", "bounds": [124, 32, 132, 41] }
+  },
+  "places": {
+    "Taipei": { "name": { "en": "Taipei", "zh-TW": "台北" }, "flag": "tw", "coordinates": [121.5654, 25.033] },
+    "Busan": { "name": { "en": "Busan", "zh-TW": "釜山" }, "flag": "kr", "coordinates": [129.0756, 35.1796] }
+  },
+  "trips": [{
+    "from": "Taipei",
+    "title": { "en": "Night flight", "zh-TW": "夜航釜山" },
+    "dates": "04.10 – 04.14",
+    "color": "#51eac8",
+    "legs": [
+      { "to": "Busan", "mode": "flight", "moveSeconds": 3, "holdSeconds": 1 },
+      { "to": "Taipei", "mode": "flight", "moveSeconds": 3, "holdSeconds": 1, "camera": { "mode": "fixed" } }
+    ]
+  }]
+}

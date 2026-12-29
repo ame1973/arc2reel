@@ -1,0 +1,46 @@
+{
+  "language": "en",
+  "year": 2026,
+  "openingTitle": { "en": "Two trips to Korea", "zh-TW": "兩趟韓國之旅" },
+  "closingTitle": { "en": "Until next time, Busan", "zh-TW": "釜山，下次見" },
+  "detailedRecap": true,
+  "overview": [125, 30],
+  "intro": 2,
+  "outro": 4,
+  "credits": "Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation)",
+  "maps": {
+    "base": "earth.jpg",
+    "detail": { "file": "korea.jpg", "bounds": [124, 32, 132, 41] }
+  },
+  "places": {
+    "Taipei": { "name": { "en": "Taipei", "zh-TW": "台北" }, "flag": "tw", "coordinates": [121.5654, 25.033] },
+    "Busan": { "name": { "en": "Busan", "zh-TW": "釜山" }, "flag": "kr", "coordinates": [129.0756, 35.1796] },
+    "Seoul": { "name": { "en": "Seoul", "zh-TW": "首爾" }, "flag": "kr", "coordinates": [126.978, 37.5665] }
+  },
+  "trips": [
+    {
+      "from": "Taipei",
+      "title": { "en": "Spring by the sea", "zh-TW": "春日海岸" },
+      "dates": "04.10 – 04.14",
+      "color": "#51eac8",
+      "legs": [
+        { "to": "Busan", "mode": "flight", "moveSeconds": 1.5, "holdSeconds": 0.5 },
+        { "to": "Taipei", "mode": "flight", "moveSeconds": 1.5, "holdSeconds": 0.5 }
+      ]
+    },
+    {
+      "from": "Taipei",
+      "title": { "en": "Autumn by rail", "zh-TW": "秋日鐵道" },
+      "dates": "10.01 – 10.06",
+      "color": "#ffb25b",
+      "legs": [
+        { "to": "Seoul", "mode": "flight", "moveSeconds": 1.5, "holdSeconds": 0.5 },
+        {
+          "to": "Busan", "mode": "train", "moveSeconds": 1.5, "holdSeconds": 0.5,
+          "line": { "type": "LineString", "coordinates": [[126.978, 37.5665], [127.3845, 36.3504], [129.0756, 35.1796]] }
+        },
+        { "to": "Taipei", "mode": "flight", "moveSeconds": 1.5, "holdSeconds": 0.5 }
+      ]
+    }
+  ]
+}

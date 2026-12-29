@@ -72,3 +72,22 @@ test('itinerary snippets compile when applied to the demo', () => {
   assert.deepEqual(grouped.map((leg) => leg.mode), ['C', 'B', 'C'])
   assert.ok(grouped.every((leg) => leg.camera.first === 5 && leg.camera.last === 7))
 })
+
+test('film settings examples compile with bundled maps in both documented languages', () => {
+  for (const name of ['cinematic', 'recap']) {
+    const doc = JSON.parse(read(`examples/${name}.json`))
+    assert.ok(existsSync(join(root, 'assets', doc.maps.base)))
+    assert.ok(existsSync(join(root, 'assets', doc.maps.detail.file)))
+    assert.equal(doc.maps.layers, undefined)
+    for (const language of ['en', 'zh-TW']) {
+      const plan = compile({ ...doc, language })
+      if (name === 'cinematic') {
+        assert.deepEqual(plan.legs.map((leg) => leg.view.mode), ['cinematic', 'fixed'])
+      } else {
+        assert.ok(doc.openingTitle[language] && doc.closingTitle[language])
+        assert.equal(doc.detailedRecap, true)
+        assert.equal(plan.visited.size, 2)
+      }
+    }
+  }
+})

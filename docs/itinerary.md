@@ -60,7 +60,7 @@ A successful calculation replaces the current line. Failure keeps it. Check the 
 | Field | Meaning |
 | --- | --- |
 | `language` | One of `en` (default), `zh-TW`, `zh-CN`, `ja`, `es`, `fr`. Localizes captions, counters and the MP4 title. |
-| `year`, `overview` | Positive year and intro/outro centre coordinates. The closing caption uses the following year. |
+| `year`, `overview` | Positive year and intro/outro centre coordinates. The default closing caption uses the following year. |
 | `intro`, `outro` | At least 1.0 and 1.3 seconds respectively. |
 | `fps`, `aspectRatio` | 30 (default) or 60; `9:16` (1080×1920, default), `4:5` (1080×1350), `1:1` (1080×1080), `16:9` (1920×1080). |
 | `openingTitle`, `closingTitle` | Optional custom titles, either plain text or a translation object. |
@@ -70,13 +70,26 @@ A successful calculation replaces the current line. Failure keeps it. Check the 
 | `showPreviousRoute` | `false` (default) hides completed legs, `true` shows just the previous leg in the trip, and `"group"` keeps all completed paths within the current camera group. Both overview shots always show all routes. |
 | `maps`, `credits` | Local map definitions and nonempty source attribution. |
 
-Place `name`, trip and leg `title`, and leg `note` accept a shared string or translations such as `{"en":"Spring","zh-TW":"春日","ja":"春"}`. Include `en` as fallback. Studio edits the selected translation when present as an object. Custom text is not machine-translated. Install local fallback fonts such as Noto Sans CJK SC or JP if glyphs are missing.
+### Titles and camera examples
+
+Open either file with **Import JSON** in Studio or pass it to the CLI. Both use only the bundled maps and include English and Traditional Chinese labels.
+
+- [Night flight](../examples/cinematic.json) sets `"theme": "midnight"` and `"camera": {"mode": "cinematic"}` for the film. The return leg overrides this with `"camera": {"mode": "fixed"}`. A shared shot always fits the whole group, regardless of leg and film settings.
+- [Two trips to Korea](../examples/recap.json) sets both titles in two languages and enables `detailedRecap`. Busan appears twice but counts as one place. The flights home to Taipei count toward the flight and distance totals, not destination visits. The rail line is illustrative.
+
+Omit `openingTitle` or `closingTitle` to generate that title automatically. For example, [five trips](../examples/world.json) opens with “My 2026 travels” and ends with “See you in 2027” in English. Clear the field in Studio to restore the default. In JSON, remove the key rather than setting an empty string.
+
+Opening and closing titles, place `name`, trip and leg `title`, and leg `note` accept a shared string or translations such as `{"en":"Spring","zh-TW":"春日","ja":"春"}`. Include `en` as fallback. Studio edits the selected translation when present as an object. Custom text is not machine-translated. Install local fallback fonts such as Noto Sans CJK SC or JP if glyphs are missing.
+
+### Duration and distance
 
 Use numeric seconds in 0.1 s increments. **Total = intro + all movements + all stays + outro.** In [round-trip.json](../examples/round-trip.json), 2 + 2 × (1 + 0.5) + 2 = 7 s, or 210 frames at 30 fps. There is no fixed total. Studio previews use 20 fps and 40% of each pixel dimension, keeping all movement and stay times unchanged.
 
 **Distance and place counts:** The film adds the great-circle distances between consecutive stops, not the length of the roads or tracks. Detours only affect the total if you add intermediate stops. Each destination ID counts once. Returning to a trip’s starting point does not count, but the same place can count as a destination on another trip.
 
 ## Sentinel-2 imagery
+
+The renderer styles the base map first, then adds the true-colour imagery assigned to each leg. Changing themes does not remove a `layer`. Downloading an image without applying it leaves the base map in place.
 
 Studio uses the [Copernicus Data Space Sentinel Hub Process API](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Process/Examples/S2L2A.html). This is an optional true-colour PNG crop made from L2A bands B04, B03 and B02, not a raw multispectral product.
 
