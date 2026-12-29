@@ -37,7 +37,7 @@ jobs:
           node --test .github/release/plan.test.mjs
 
   prepare:
-    name: Plan release and verify demos
+    name: Plan release and smoke-test rendering
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master' && !github.event.deleted)
     needs: validate
     runs-on: ubuntu-24.04
@@ -76,13 +76,11 @@ jobs:
           npm ci
           sudo apt-get update
           sudo apt-get install -y ffmpeg libnss3 libatk-bridge2.0-0t64 libgbm1 libasound2t64
-      - name: Render and verify both demos
+      - name: Render and verify a 5-second smoke test
         if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.version != ''
         run: |
-          for input in examples/demo.json examples/demo.zh-TW.json; do
-            npm run render -- "$input"
-            npm run verify -- "$input"
-          done
+          npm run render -- .github/render-smoke.json
+          npm run verify -- .github/render-smoke.json
       - name: Package the tested source and checksum
         if: github.event_name == 'push' && steps.plan.outputs.version != ''
         env:

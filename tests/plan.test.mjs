@@ -45,6 +45,14 @@ test('a sixth distinct region exceeds the compact counter but another visit does
   assert.throws(() => compile(doc), /five trip regions/)
 })
 
+test('release smoke test stays within 100 draft frames and exercises air and ground travel', () => {
+  const input = JSON.parse(readFileSync(new URL('../.github/render-smoke.json', import.meta.url)))
+  const plan = compile(input)
+  assert.equal(input.language, 'zh-TW')
+  assert.deepEqual([plan.width, plan.height, plan.fps, plan.totalFrames], [432, 768, 20, 100])
+  assert.deepEqual(plan.legs.map((leg) => leg.mode), ['F', 'T'])
+})
+
 // Isolate the Korea loop.
 function sample() {
   const doc = demo('.zh-TW')

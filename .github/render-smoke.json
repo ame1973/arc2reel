@@ -1,0 +1,37 @@
+{
+  "draft": true,
+  "language": "zh-TW",
+  "year": 2026,
+  "overview": [126, 31],
+  "intro": 1,
+  "outro": 1.3,
+  "credits": "Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation)",
+  "maps": {
+    "base": "earth.jpg",
+    "detail": { "file": "korea.jpg", "bounds": [124, 32, 132, 41] }
+  },
+  "places": {
+    "Taipei": { "name": "台北", "flag": "tw", "coordinates": [121.5654, 25.033] },
+    "Busan": { "name": "釜山", "flag": "kr", "coordinates": [129.0756, 35.1796] },
+    "Daejeon": { "name": "大田", "flag": "kr", "coordinates": [127.3845, 36.3504] }
+  },
+  "trips": [{
+    "from": "Taipei",
+    "dates": "04.10 – 04.15",
+    "title": "春日韓國",
+    "color": "#19ad95",
+    "legs": [
+      { "to": "Busan", "mode": "flight", "moveSeconds": 1.2, "holdSeconds": 0.4 },
+      {
+        "to": "Daejeon",
+        "mode": "train",
+        "moveSeconds": 0.8,
+        "holdSeconds": 0.3,
+        "line": {
+          "type": "LineString",
+          "coordinates": [[129.0756, 35.1796], [128.6014, 35.8714], [127.3845, 36.3504]]
+        }
+      }
+    ]
+  }]
+}
