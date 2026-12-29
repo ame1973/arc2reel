@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { extname } from 'node:path'
 import { createLookup } from './lookup.mjs'
-import { createSentinel } from './sentinel.mjs'
+import { createSentinel, sentinelQueue } from './sentinel.mjs'
 import { previewCache, previewKey } from './preview-cache.mjs'
 import { compile } from '../src/plan.mjs'
 
@@ -20,7 +20,7 @@ const assets = new Map([
   ['/', 'studio/index.html'],
   ['/flags.json', 'node_modules/flag-icons/country.json'],
   ...[
-    'studio/controls.mjs', 'studio/satellite-dialog.mjs', 'studio/satellite.mjs',
+    'studio/satellite-library.mjs', 'studio/satellite-jobs.mjs', 'studio/controls.mjs', 'studio/satellite-dialog.mjs', 'studio/satellite.mjs',
     'studio/app.mjs', 'studio/editor.mjs', 'studio/model.mjs', 'studio/style.css',
     'src/plan.mjs', 'src/languages.mjs', 'assets/NotoSansTC.ttf', 'assets/logo.svg',
     'examples/demo.json', 'examples/round-trip.json', 'docs/demo-preview.mp4',
@@ -98,6 +98,7 @@ async function readRequest(req) {
 }
 
 export function createStudio(sentinel = createSentinel()) {
+  const downloads = sentinelQueue(sentinel)
   const lookup = createLookup()
   const jobs = new Map()
   const files = new Map(assets)
@@ -119,19 +120,39 @@ export function createStudio(sentinel = createSentinel()) {
     try {
       if (req.method === 'GET') {
         if (/^\/sentinel-2\/[a-f0-9]{64}\.png$/.test(req.url)) {
-          return serve(req, res, `private${req.url}`)
+          return serve(req, res, sentinel.path(req.url.slice(1)))
         }
+        const thumb = /^\/thumb\/(sentinel-2\/[a-f0-9]{64}\.png)$/.exec(req.url)
+        if (thumb) {
+          try {
+            const image = await sentinel.thumbnail(thumb[1])
+            return res.writeHead(200, { 'Content-Type': 'image/png' }).end(image)
+          } catch { return send(404, { error: 'image' }) }
+        }
+        if (req.url === '/api/sentinel/jobs') return send(200, downloads.jobs)
         if (files.has(req.url)) return serve(req, res, files.get(req.url))
         const flag = /^\/flags\/([a-z]{2})\.svg$/.exec(req.url)
         if (flag) return serve(req, res, `node_modules/flag-icons/flags/4x3/${flag[1]}.svg`)
         if (jobs.has(req.url)) return send(200, jobs.get(req.url))
       }
-      if (req.method !== 'POST' || !['/api/jobs', '/api/lookup', '/api/sentinel'].includes(req.url)) return send(404, { error: 'Not found' })
+      if (req.method !== 'POST' || !['/api/jobs', '/api/lookup', '/api/sentinel', '/api/sentinel/library', '/api/sentinel/delete'].includes(req.url)) return send(404, { error: 'Not found' })
       if (!req.headers.origin || req.headers['content-type'] !== 'application/json') {
         return send(403, { error: 'Expected same-origin JSON' })
       }
       const data = await readRequest(req)
-      if (req.url === '/api/sentinel') return send(200, await sentinel(data))
+      if (req.url === '/api/sentinel/library') {
+        try { return send(200, await sentinel.list(data.hints)) }
+        catch { return send(400, { error: 'library' }) }
+      }
+      if (req.url === '/api/sentinel/delete') {
+        if (busy || downloads.pending.has(data.file)) return send(409, { error: 'busy' })
+        await sentinel.remove(data.file)
+        return send(200, { deleted: true })
+      }
+      if (req.url === '/api/sentinel') {
+        if (data.background === true) return send(202, downloads.enqueue(data))
+        return send(200, await sentinel(data))
+      }
       if (req.url === '/api/lookup') return send(200, await lookup(data))
       const total = validateJob(data)
       const key = data.action === 'preview' ? previewKey(data.config) : null

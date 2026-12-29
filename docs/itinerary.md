@@ -76,6 +76,10 @@ Use numeric seconds in 0.1 s increments. **Total = intro + all movements + all s
 
 Studio uses the [Copernicus Data Space Sentinel Hub Process API](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Process/Examples/S2L2A.html). This is an optional true-colour PNG crop made from L2A bands B04, B03 and B02, not a raw multispectral product.
 
+In **Sentinel-2**, select an itinerary area and choose **Check coverage**. Preview and apply local images without credentials or quota. The edges need not match: an image must cover the full route including detours, or the selected 20 km endpoint square. Studio prioritizes your year and cloud limit but also lets you choose other imagery. Applying keeps the original geographic bounds and year credit.
+
+For new imagery:
+
 1. [Create a Copernicus OAuth client](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html). Put the following in `.env.sentinel` at the project root, replacing the placeholders, or set these environment variables. Restart Studio. Never put credentials in an itinerary or share this file.
 
 ```dotenv
@@ -84,13 +88,16 @@ CDSE_CLIENT_SECRET=your-client-secret
 ```
 
 2. Open **Itinerary → Details → Get Sentinel-2 imagery**. Select the whole leg or a 20 km square around either endpoint, a year and a maximum cloud percentage. Review the geographic bounds, dimensions and estimated scale. Each uncached download requires confirmation and uses your account quota. Copernicus receives a bounding box and image settings, not your place names or route vertices.
-3. Review the result and choose **Save PNG** or **Apply to leg**. Applying sets `maps.layers`, the leg’s `layer` and source credits. Use **Satellite layer → Remove layer** to revert to the base map. Check coverage after changing a route.
+3. After confirming, you can close the dialog, keep editing or reload the page. Keep the Studio server running. **Sentinel-2** shows queued requests, progress and errors. If the service does not report a total size, Studio shows the current phase and bytes received.
+4. Review the result and choose **Save PNG** or **Apply to leg**. Applying sets `maps.layers`, the leg’s `layer` and source credits. Use **Satellite layer → Remove layer** to revert to the base map. Check coverage after changing a route.
 
 For a fixed shot, select **Group imagery → Camera group**. Studio includes all legs in one crop and asks for confirmation before downloading. **Apply to group** assigns the same layer to every leg, avoiding a change of imagery during transfers. **Remove group imagery** clears it from those legs without deleting the PNG. Changing the scope to **Whole leg** edits only the selected leg.
 
 At 10 m per pixel, a 20 km square is about 2000 × 2000 pixels. Larger crops are downsampled to fit 2500 × 2500. For very long or date-line crossings choose an endpoint or split the leg. The least-cloudy mosaic uses scene-level estimates; clouds and missing data can remain. Try a different year or higher cloud limit if no data is returned.
 
-Studio and the CLI read generated `sentinel-2/<hash>.png` references from `private/sentinel-2/`, even when a sibling `maps/` exists. Identical requests reuse local files. The JSON does not embed images: copy the matching PNGs to that directory on another machine. Removing a layer does not delete the cached file. Keep the [source credits](../NOTICE.md).
+**Managing the library:** **Download again** spends quota and replaces the shared PNG for all itineraries only after verification. Removing a layer leaves the local image intact. Remove references in the current itinerary before choosing **Delete**. Other saved itineraries referencing that image will need the file restored.
+
+Studio and the CLI resolve `sentinel-2/<hash>.png` in `private/sentinel-2/`, even when a sibling `maps/` exists. When moving machines, copy the PNG and its matching `.json` metadata file. The itinerary JSON does not embed images. For older PNGs without metadata, import the original itinerary and open **Sentinel-2** so Studio can try to recover the download settings locally. You can still preview and delete unidentified images. Keep the [source credits](../NOTICE.md).
 
 ## Maps
 

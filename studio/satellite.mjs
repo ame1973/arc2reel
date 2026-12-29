@@ -15,18 +15,40 @@ export function satelliteTarget(doc, trip, index, scope) {
     if (!Array.isArray(line) || line.length < 2) throw Error('bounds')
     return [pins[0], ...line, pins[1]]
   })
-  return { legs, bounds: cropBounds(points, whole ? 'route' : scope) }
+  const bounds = cropBounds(points, whole ? 'route' : scope)
+  // The framing margin is optional for reuse, unlike the actual line (including detours).
+  return { legs, bounds, coverage: whole ? extent(points) : bounds }
+}
+
+export function covers(bounds, [west, south, east, north]) {
+  return !!bounds && bounds[0] <= west && bounds[1] <= south && bounds[2] >= east && bounds[3] >= north
+}
+
+export function sameCrop(a, b) {
+  return a.year === b.year && a.clouds === b.clouds && a.bounds.every((v, i) => v === b.bounds[i])
+}
+
+export function compatible(image, request) {
+  return image.year === request.year && image.clouds <= request.clouds
+}
+
+// Prefer the requested settings and framing, then the finest available scale.
+// Different seasons/filters are still useful, but require an explicit choice.
+export function matchingImages(images, request) {
+  const { bounds, coverage = bounds } = request
+  const rank = (image) => (compatible(image, request) ? 0 : 4) +
+    (sameCrop(image, request) ? 0 : covers(image.bounds, bounds) ? 1 : 2)
+  return images.filter((image) => covers(image.bounds, coverage))
+    .sort((a, b) => rank(a) - rank(b) || a.metres - b.metres || a.clouds - b.clouds)
 }
 
 // North-up CRS84 crops: the globe samples longitude and latitude directly.
 const metresPerDegree = 111195
 const eastScale = (lat) => metresPerDegree * Math.cos(lat * Math.PI / 180)
 
-export function cropBounds(points, scope) {
-  if (!Array.isArray(points) || points.length < 2) throw Error('bounds')
+function extent(points) {
   let west = 180, south = 90, east = -180, north = -90
-  const selected = scope === 'arrival' ? points.slice(-1) : scope === 'departure' ? points.slice(0, 1) : points
-  for (const p of selected) {
+  for (const p of points) {
     if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite) ||
         Math.abs(p[0]) > 180 || Math.abs(p[1]) > 90) throw Error('bounds')
     west = Math.min(west, p[0])
@@ -34,6 +56,13 @@ export function cropBounds(points, scope) {
     south = Math.min(south, p[1])
     north = Math.max(north, p[1])
   }
+  return [west, south, east, north]
+}
+
+export function cropBounds(points, scope) {
+  if (!Array.isArray(points) || points.length < 2) throw Error('bounds')
+  const selected = scope === 'arrival' ? points.slice(-1) : scope === 'departure' ? points.slice(0, 1) : points
+  const [west, south, east, north] = extent(selected)
   const x = (west + east) / 2, y = (south + north) / 2
   const dx = (east - west) * eastScale(y), dy = (north - south) * metresPerDegree
   const span = scope === 'route' ? Math.max(2000, dx * 1.6, dy * 1.6) : 20000

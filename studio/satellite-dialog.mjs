@@ -1,9 +1,10 @@
 import { placeName } from '../src/languages.mjs'
 import { button, el, grid, pick } from './controls.mjs'
 import { cameraGroups } from '../src/plan.mjs'
-import { satelliteTarget, cropSize, setSatellite } from './satellite.mjs'
+import { compatible, cropSize, matchingImages, sameCrop, satelliteTarget, setSatellite } from './satellite.mjs'
+import { active, confirmDownload, jobError, pollJobs, post, progress, startDownload, watchJobs } from './satellite-jobs.mjs'
 
-export function openSatellite(doc, trip, index, t, refresh) {
+export function openSatellite(doc, trip, index, t, refresh, initial = {}) {
   const leg = trip.legs[index]
   const from = index ? trip.legs[index - 1].to : trip.from
   const { first, last } = cameraGroups(trip)[index]
@@ -18,7 +19,7 @@ export function openSatellite(doc, trip, index, t, refresh) {
     route: t('Whole leg', '整段路線'),
     departure: t('Start · 20 km', '起點周圍 20 公里'),
     arrival: t('End · 20 km', '終點周圍 20 公里'),
-  }, grouped ? 'group' : leg.mode === 'flight' ? 'arrival' : 'route', update)
+  }, initial.scope ?? (grouped ? 'group' : leg.mode === 'flight' ? 'arrival' : 'route'), update)
   const date = pick(t('Year', '年份'), Object.fromEntries(years.map((y) => [y, y])),
     String(Math.min(year, Math.max(2017, doc.year))), update)
   const cloud = pick(t('Max cloud', '雲量上限'), { 5: '5%', 20: '20%', 50: '50%', 100: '100%' }, '20', update)
@@ -29,10 +30,25 @@ export function openSatellite(doc, trip, index, t, refresh) {
   const preview = el('div')
   const actions = el('div', null, 'tools')
   const load = button(t('Download imagery', '下載影像'), download, 'primary')
-  let bounds, targets
+  const matches = el('div')
+  const transfer = el('div')
+  const note = el('p', '', 'hint')
+  let targets, input, jobId, force, loading = false
+  let revision = 0
+  const currentLayer = () => {
+    const key = targets[0].layer
+    if (key && targets.every((item) => item.layer === key)) {
+      const layer = doc.maps.layers[key][0]
+      if (/^sentinel-2\/[a-f0-9]{64}\.png$/.test(layer.file)) return layer
+    }
+  }
   const remove = button('', () => apply(null), 'removeTrip')
-  function update() {
-    status.textContent = ''
+  async function update(preferred) {
+    const version = ++revision
+    load.disabled = true
+    input = null
+    matches.replaceChildren()
+    status.textContent = note.textContent = ''
     preview.replaceChildren()
     const scope = area.lastChild.value
     const group = scope === 'group'
@@ -40,19 +56,52 @@ export function openSatellite(doc, trip, index, t, refresh) {
     targets = group ? trip.legs.slice(first, last + 1) : [leg]
     remove.textContent = group ? t('Remove group imagery', '移除群組影像') : t('Remove layer', '移除圖層')
     remove.hidden = !targets.some((item) => item.layer)
-    const current = targets[0].layer
-    if (current && targets.every((item) => item.layer === current)) {
-      const layer = doc.maps.layers[current][0]
-      if (/^sentinel-2\/[a-f0-9]{64}\.png$/.test(layer.file)) showImage(layer, true)
-    }
+    const current = currentLayer()
+    let target
     try {
-      bounds = satelliteTarget(doc, trip, index, scope).bounds
+      target = satelliteTarget(doc, trip, index, scope)
+      const { bounds } = target
       const { width, height, metres } = cropSize(bounds)
       dimensions.textContent = `${width} × ${height} px · ≈ ${Math.round(metres)} m/px · PNG · ${bounds.join(', ')}`
-      load.disabled = false
+      input = { bounds, year: Number(date.lastChild.value), clouds: Number(cloud.lastChild.value) }
     } catch {
       dimensions.textContent = t('Check the route or choose a smaller area away from the date line.', '請檢查路線，或選擇較小且不跨越換日線的範圍。')
-      load.disabled = true
+      if (current) showImage(current, true)
+      return
+    }
+    status.textContent = t('Checking local images…', '正在比對本機影像…')
+    try {
+      const hints = [input.bounds]
+      if (current) hints.push(current.bounds)
+      const images = await post('/library', { hints })
+      if (version !== revision || !dialog.open) return
+      const available = matchingImages(images, { ...target, ...input })
+      const exact = available.some((item) => sameCrop(item, input))
+      force = available.some((item) => compatible(item, input))
+      load.classList.toggle('primary', !available.length)
+      load.textContent = exact ? t('Download again', '重新下載') : available.length
+        ? t('Download new crop', '下載新範圍') : t('Download imagery', '下載影像')
+      if (!loading) status.textContent = ''
+      if (available.length) {
+        const labels = available.map((item) => `${item.year} · ☁ ≤ ${item.clouds}% · ${Math.round(item.metres)} m/px${item.file === current?.file ? t(' · In use', ' · 使用中') : ''}`)
+        const select = (key) => {
+          const item = available[key]
+          showImage(item, item.file === current?.file)
+          note.textContent = `${item.width} × ${item.height} px · ${item.bounds.join(', ')}` + (!compatible(item, input)
+            ? t(' · Different year or cloud limit', ' · 年份或雲量上限與所選條件不同') : '')
+        }
+        const selected = Math.max(0, available.findIndex((item) => item.file === preferred))
+        matches.append(pick(t(`Local coverage (${available.length}) · no quota needed`, `本機有 ${available.length} 張涵蓋此範圍的影像，不使用額度`), labels, String(selected), select))
+        select(selected)
+      } else if (current) {
+        note.textContent = t('Current layer · does not cover this selection or lacks metadata.', '目前圖層未涵蓋所選範圍，或缺少影像資料。')
+        showImage(current, true)
+      }
+      load.disabled = loading
+    } catch {
+      if (version !== revision) return
+      status.textContent = jobError('library', t)
+      if (current) showImage(current, true)
     }
   }
   function apply(layer) {
@@ -84,37 +133,39 @@ export function openSatellite(doc, trip, index, t, refresh) {
     }
     preview.replaceChildren(image, bar)
   }
+  function lock(value) {
+    loading = value
+    settings.inert = matches.inert = load.disabled = value
+    if (!value) transfer.replaceChildren()
+  }
   async function download() {
-    const year = Number(date.lastChild.value), clouds = Number(cloud.lastChild.value)
-    const message = t('Send these bounds and filters to Copernicus Data Space if not cached? This uses your processing quota.',
-      '若本機沒有快取，是否將以下範圍及條件傳送至 Copernicus Data Space？此操作會使用帳戶處理額度。')
-    if (!confirm(`${message}\n${bounds.join(', ')}\n${year} · ☁ ≤ ${clouds}%`)) return
-    load.disabled = true
-    settings.inert = true
-    status.textContent = t('Fetching satellite imagery…', '正在取得衛星影像…')
+    if (!confirmDownload(input, force, t)) return
+    lock(true)
     try {
-      const response = await fetch('/api/sentinel', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bounds, year, clouds, consent: true }),
-      })
-      const data = await response.json()
-      if (!response.ok) throw Error(data.error)
-      if (!dialog.open) return
-      status.textContent = data.cached ? t('From local cache', '已從本機快取載入') : t('Downloaded · check cloud cover before applying', '已下載，套用前請檢查雲量')
-      showImage(data, false)
+      jobId = await startDownload(input, force)
     } catch (error) {
-      const messages = {
-        setup: t('Set up Copernicus access below, then restart Studio.', '請依下方說明設定 Copernicus 憑證，然後重啟 Studio。'),
-        auth: t('Check your Copernicus OAuth credentials and permissions.', '請檢查 Copernicus OAuth 憑證與權限。'),
-        quota: t('Rate or quota limit reached. Try later.', '已達查詢或額度限制，請稍後再試。'),
-        busy: t('Another image is downloading.', '另一張影像正在下載。'),
-        empty: t('No data. Try a different year or allow more cloud.', '沒有可用影像，請改選年份或提高雲量上限。'),
-      }
-      status.textContent = messages[error.message] ?? t('Download failed. Try again later.', '下載失敗，請稍後再試。')
-      if (error.message === 'setup') help.open = true
-    } finally {
-      settings.inert = false
-      load.disabled = false
+      lock(false)
+      status.textContent = jobError(error.message, t)
+    }
+  }
+  function jobsChanged(jobs) {
+    if (!input || (!jobId && loading)) return
+    const job = jobId ? jobs.find((item) => item.id === jobId) : jobs.find((item) =>
+      active(item) && sameCrop(item.image, input))
+    if (!job && !jobId) return
+    if (job && active(job)) {
+      jobId = job.id
+      lock(true)
+      transfer.replaceChildren(progress(job, t))
+      status.textContent = t('You can close this window. Follow the download in Sentinel-2.', '可關閉此視窗，並在 Sentinel-2 分頁查看背景下載進度。')
+      return
+    }
+    jobId = null
+    lock(false)
+    if (job?.result) void update(job.result.file)
+    else {
+      status.textContent = jobError(job?.error, t)
+      if (job?.error === 'setup') help.open = true
     }
   }
   const help = el('details')
@@ -125,13 +176,15 @@ export function openSatellite(doc, trip, index, t, refresh) {
   help.append(el('summary', t('First download: connect Copernicus', '首次下載：連接 Copernicus')), link,
     el('p', t('In the project root, put the following in .env.sentinel and restart Studio. Never share this file.', '在專案根目錄新增 .env.sentinel，填入以下兩項後重啟 Studio。請勿分享此檔案。'), 'hint'),
     el('pre', 'CDSE_CLIENT_ID=…\nCDSE_CLIENT_SECRET=…'))
-  update()
   actions.append(remove, button(t('Close', '關閉'), () => dialog.close()), load)
   dialog.append(el('h2', 'Sentinel-2 L2A'), title,
     el('p', t('True colour · up to 10 m/px. Larger areas use a coarser scale. Cloud estimates apply to whole scenes.',
       '真彩色影像，最高約 10 公尺／像素。範圍愈大，解析度愈低。雲量為整幅影像的估算。'), 'hint'),
-    settings, dimensions, preview, status, help, actions)
-  dialog.onclose = () => dialog.remove()
+    settings, dimensions, matches, note, preview, transfer, status, help, actions)
   document.body.append(dialog)
   dialog.showModal()
+  void update(initial.file)
+  const stop = watchJobs(jobsChanged)
+  void pollJobs()
+  dialog.onclose = () => { stop(); dialog.remove() }
 }

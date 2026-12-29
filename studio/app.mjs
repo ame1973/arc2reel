@@ -1,5 +1,7 @@
 import { compile, formats, previewFps } from '/src/plan.mjs'
 import { languages } from '/src/languages.mjs'
+import { active, pollJobs, progress, watchJobs } from './satellite-jobs.mjs'
+import { satelliteLibrary } from './satellite-library.mjs'
 import { edit } from './editor.mjs'
 import { options, button, el } from './controls.mjs'
 import { toStudio, flagNames } from './model.mjs'
@@ -14,6 +16,21 @@ let busy = false
 let valid = false
 let dirty = false
 let exampleFilm = false
+let closeLibrary
+let downloads = []
+
+function showDownloads() {
+  const line = $('downloads')
+  line.replaceChildren()
+  if (!downloads.length || tab === 'sentinel') return
+  const caption = `Sentinel-2 (${downloads.length})`
+  line.append(button(caption, () => { tab = 'sentinel'; draw() }, 'lookup'), progress(downloads[0], t))
+}
+watchJobs((jobs) => {
+  downloads = jobs.filter(active)
+  showDownloads()
+})
+void pollJobs()
 
 function display(url, caption, ratio = '9:16', fps = 30) {
   $('caption').textContent = caption
@@ -95,7 +112,7 @@ function draw() {
   $('tabs').replaceChildren()
   for (const [key, text] of Object.entries({
     places: t('1. Places', '1. 地點'), trips: t('2. Itinerary', '2. 旅程'),
-    film: t('3. Film settings', '3. 影片設定'), json: 'JSON',
+    film: t('3. Film settings', '3. 影片設定'), sentinel: 'Sentinel-2', json: 'JSON',
   })) {
     const b = button(text, () => {
       if (key === 'json') {
@@ -110,12 +127,20 @@ function draw() {
     b.setAttribute('aria-pressed', key === tab)
     $('tabs').append(b)
   }
-  const countries = flagNames(flags, document.documentElement.lang)
-  edit(doc, tab, t, changed, draw, countries, (page) => {
-    tab = page
-    draw()
-    $('tabs').scrollIntoView({ block: 'nearest' })
-  })
+  closeLibrary?.()
+  closeLibrary = null
+  showDownloads()
+  if (tab === 'sentinel') {
+    $('editor').replaceChildren()
+    closeLibrary = satelliteLibrary($('editor'), doc, t, () => { changed(); draw() })
+  } else {
+    const countries = flagNames(flags, document.documentElement.lang)
+    edit(doc, tab, t, changed, draw, countries, (page) => {
+      tab = page
+      draw()
+      $('tabs').scrollIntoView({ block: 'nearest' })
+    })
+  }
   options($('language'), languages, doc.language)
   $('language').disabled = busy
   $('language').onchange = () => {
@@ -125,7 +150,7 @@ function draw() {
     if (exampleFilm || !$('stage').querySelector('video')) initialPreview(exampleFilm)
     draw()
   }
-  $('editor').inert = $('tabs').inert = busy
+  $('downloads').inert = $('editor').inert = $('tabs').inert = busy
   $('import').disabled = $('template').disabled = busy
   validate()
 }

@@ -148,3 +148,33 @@ dialog::backdrop { background:#04192ea8 }
   #language { max-width:105px; font-size:13px }
   .hint,.heading span { font-size:12px }
 }
+
+nav { flex-wrap:wrap; row-gap:0 }
+nav button { white-space:nowrap }
+.satelliteDialog img { margin-top:12px }
+#downloads:not(:empty),.areaChoice,.satelliteProgress { display:flex; gap:12px; align-items:center }
+#downloads:not(:empty),.satelliteTask { margin-top:12px; padding:10px; background:white; border-left:3px solid var(--accent) }
+.satelliteProgress { flex:1; flex-wrap:wrap; row-gap:2px; margin:6px 0; font-size:14px; font-variant-numeric:tabular-nums }
+.satelliteProgress progress { min-width:90px; flex:1; height:10px; margin:0 }
+.satelliteTask .hint { overflow-wrap:anywhere }
+.areaChoice { margin:14px 0; align-items:end; flex-wrap:wrap }
+.areaChoice label { flex:1 1 160px }
+.areaChoice button { padding:10px 12px; font-size:14px }
+.satelliteEntry { display:grid; grid-template-columns:clamp(92px,14vw,158px) minmax(0,1fr); gap:12px 18px; margin-top:12px; background:white; padding:14px; border-radius:14px; border:1px solid var(--edge); overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.satelliteEntry img { width:100%; aspect-ratio:1; display:block; object-fit:contain; border-radius:8px; background:var(--ice) }
+.satelliteEntry .areaChoice,.satelliteEntry .tools { grid-column:1/-1; margin:0 }
+.satelliteEntry .tools { flex-wrap:wrap; font-size:14px }
+.satelliteEntry .tools :last-child { margin-left:auto }
+.satelliteEntry .areaChoice button { padding:9px 12px }
+.satelliteEntry p { margin-top:4px }
+@media (max-width:1080px) {
+  nav { column-gap:8px }
+  nav button { font-size:13px; padding-inline:2px }
+}
+@media (max-width:520px) {
+  .satelliteEntry { padding:10px; gap:10px; grid-template-columns:27% minmax(0,1fr) }
+  .areaChoice { gap:6px }
+  .areaChoice button { font-size:13px }
+  .satelliteEntry strong { font-size:14px }
+  .satelliteEntry .tools { gap:6px }
+}

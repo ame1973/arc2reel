@@ -56,7 +56,7 @@ Remotion may download Chrome Headless Shell on first use. Linux needs the [Chrom
 
 ### Local editing and optional lookups
 
-The bundled maps need no API key. For optional **Sentinel-2 imagery**, [connect Copernicus](docs/itinerary.md#sentinel-2-imagery), then choose **Itinerary → Details → Get Sentinel-2 imagery**. Preview a true-colour crop, save the PNG or apply it to the leg. Smaller areas can reach about 10 m per pixel.
+The bundled maps need no API key. Open the **Sentinel-2** tab to find, preview and apply local imagery covering your route. For new imagery, [connect Copernicus](docs/itinerary.md#sentinel-2-imagery) and confirm a background download. Small true-colour crops can reach about 10 m per pixel.
 
 Studio listens only on loopback, accepts JSON up to 2 MiB and uses maps in `assets/`. Do not expose it to the network. Enter coordinates manually and use a straight line or your own route to keep trip data local.
 

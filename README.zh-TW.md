@@ -56,7 +56,7 @@ Remotion 首次執行可能下載 Chrome Headless Shell。Linux 另需安裝 [Ch
 
 ### 本機編輯與選用線上查詢
 
-內附地圖不需要金鑰。若想使用 **Sentinel-2 衛星影像**，請先[設定 Copernicus](docs/itinerary.zh-TW.md#sentinel-2-衛星影像)，再到「旅程 → 細節 → 下載 Sentinel-2 衛星圖」預覽真彩色裁切圖，可另存 PNG 或直接套用到路段。小範圍影像最高約每像素 10 公尺。
+內附地圖不需要金鑰。選擇 **Sentinel-2** 分頁，即可依路段範圍尋找、預覽及套用本機衛星影像。若需要新影像，請先[設定 Copernicus](docs/itinerary.zh-TW.md#sentinel-2-衛星影像)，確認後即可在背景下載。小範圍真彩色影像最高約每像素 10 公尺。
 
 Studio 只監聽本機，接受最多 2 MiB 的 JSON，地圖從 `assets/` 載入。請勿把服務公開到網路。若想讓行程資料留在本機，可手動填寫座標，使用直線示意或自備路線。
 
