@@ -24,7 +24,7 @@ React、Three.js、TopoJSON、Sharp 等 npm 相依套件保留各自的授權。
 
 ## 選用 Sentinel-2 衛星影像
 
-Studio 可向 [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/terms-and-conditions) 取得調色及重新投影的影像。發布時請保留「Contains modified Copernicus Sentinel data [year]」並填入對應影像年份。下載的 PNG 不包含於本專案發行包。
+Studio 可向 [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/terms-and-conditions) 取得調色及重新投影的影像。發布時請保留「Contains modified Copernicus Sentinel data [year]」並填入對應影像年份。五趟旅行範例的預覽影片、動圖及截圖使用 2025 年九州北部、加州海岸及伊比利半島的 Sentinel-2 影像。Contains modified Copernicus Sentinel data 2025. 本專案發行包不含衛星影像原始 PNG。
 
 ## 自備資料
 

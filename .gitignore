@@ -6,6 +6,8 @@ private/
 *.mp4
 !/docs/demo-preview.mp4
 !/docs/demo-preview.zh-TW.mp4
+!/docs/world-preview.mp4
+!/docs/world-preview.zh-TW.mp4
 *.zip
 *.log
 .DS_Store

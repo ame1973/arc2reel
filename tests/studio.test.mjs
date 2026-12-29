@@ -175,9 +175,15 @@ test('studio serves only public editor resources and rejects foreign requests', 
   const image = await fetch(base + '/flags/fr.svg')
   assert.equal(image.headers.get('content-type'), 'image/svg+xml')
   assert.equal((await fetch(base + '/flags/../../../package.json')).status, 404)
-  const clip = await fetch(base + '/docs/demo-preview.mp4', { headers: { range: 'bytes=0-31' } })
-  assert.equal(clip.status, 206)
-  assert.equal((await clip.arrayBuffer()).byteLength, 32)
+  const world = await (await fetch(base + '/examples/world.json')).json()
+  assert.equal(world.trips[0].from, 'Singapore')
+  for (const name of ['demo', 'world']) {
+    for (const suffix of ['', '.zh-TW']) {
+      const clip = await fetch(`${base}/docs/${name}-preview${suffix}.mp4`, { headers: { range: 'bytes=0-31' } })
+      assert.equal(clip.status, 206)
+      assert.equal((await clip.arrayBuffer()).byteLength, 32)
+    }
+  }
   const submit = (origin) => fetch(base + '/api/jobs', {
     method: 'POST', headers: { origin, 'content-type': 'application/json' },
     body: JSON.stringify({ action: 'render', config: demo, languages: [] }),

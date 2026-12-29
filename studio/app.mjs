@@ -48,7 +48,7 @@ function display(url, caption, ratio = '9:16', fps = 30) {
 function initialPreview(sample) {
   if (sample && ['en', 'zh-TW'].includes(doc.language)) {
     const suffix = doc.language === 'zh-TW' ? '.zh-TW' : ''
-    display(`/docs/demo-preview${suffix}.mp4`, t('Example film', '範例影片'))
+    display(`/docs/${sample}-preview${suffix}.mp4`, t('Example film', '範例影片'), '9:16', sample === 'world' ? previewFps : 30)
     return
   }
   $('stage').classList.toggle('landscape', doc.aspectRatio === '16:9')
@@ -106,7 +106,8 @@ function draw() {
   })
   options($('template'), {
     '': t('Load example…', '載入範例…'),
-    demo: t('Korea & Kyushu', '韓國與九州'),
+    world: t('5 trips from Singapore · 60 s', '新加坡出發的五趟旅行 · 60 秒'),
+    demo: t('Korea & Kyushu · 20 s', '韓國與九州 · 20 秒'),
     'round-trip': t('Two flights', '搭機往返'),
   }, '')
   $('tabs').replaceChildren()
@@ -164,7 +165,7 @@ function load(data, example = false) {
   dirty = !example
   $('results').replaceChildren()
   $('status').textContent = ''
-  exampleFilm = example && data.trips.length > 1
+  exampleFilm = example === 'demo' || example === 'world' ? example : null
   initialPreview(exampleFilm)
   draw()
 }
@@ -183,7 +184,7 @@ $('template').onchange = async (event) => {
   const name = event.target.value
   event.target.value = ''
   if (name && canReplace()) {
-    try { load(await request(`/examples/${name}.json`), true) }
+    try { load(await request(`/examples/${name}.json`), name) }
     catch (error) { $('status').textContent = error.message }
   }
 }
@@ -268,6 +269,6 @@ $('preview').onclick = () => run('preview')
 $('render').onclick = () => run('render')
 try {
   flags = (await request('/flags.json')).filter(({ code }) => /^[a-z]{2}$/.test(code))
-  load(await request('/examples/demo.json'), true)
+  load(await request('/examples/demo.json'), 'demo')
 }
 catch (error) { $('problem').textContent = error.message }

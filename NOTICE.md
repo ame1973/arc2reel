@@ -24,7 +24,7 @@ React, Three.js, TopoJSON, Sharp and other npm dependencies retain their respect
 
 ## Optional Sentinel-2 imagery
 
-Studio can request colour-adjusted, reprojected imagery from the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/terms-and-conditions). When publishing, retain “Contains modified Copernicus Sentinel data [year]” with the relevant acquisition year. The downloaded PNGs are not part of the distribution.
+Studio can request colour-adjusted, reprojected imagery from the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/terms-and-conditions). When publishing, retain “Contains modified Copernicus Sentinel data [year]” with the relevant acquisition year. The rendered five-trip previews and screenshots use 2025 Sentinel-2 imagery over northern Kyushu, the California coast and the Iberian Peninsula. Contains modified Copernicus Sentinel data 2025. The source PNGs are not part of the distribution.
 
 ## Your own sources
 
