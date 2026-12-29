@@ -239,6 +239,33 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
     return
   }
 
+  function cameraEditor(parent, owner, center) {
+    const local = owner !== doc
+    const modes = {
+      ...(local ? { inherit: t('Film default', '沿用影片設定') } : {}),
+      auto: t('Automatic','自動'), follow: t('Follow vehicle','跟隨交通工具'),
+      fixed: t('Fixed route','固定鏡頭'), cinematic: t('Cinematic','電影運鏡'),
+      panorama: t('Panorama · retain routes','全景・保留足跡'), custom: t('Custom','自訂'),
+    }
+    const controls = el('div')
+    function adjust() {
+      controls.replaceChildren()
+      const view = owner.camera
+      if (view?.mode !== 'custom') return
+      controls.append(grid(...coordinates({ coordinates: view.center })),grid(
+        field(t('Zoom (1–100000)','縮放（1–100000）'),view.zoom,(v)=>{ view.zoom = v },'number'),
+        field(t('Tilt (0–65°)','傾角（0–65°）'),view.tilt,(v)=>{ view.tilt = v },'number'),
+      ))
+    }
+    parent.append(pick(t('Camera','鏡頭'), modes, owner.camera?.mode ?? (local ? 'inherit' : 'auto'), (mode) => {
+      if (mode === 'inherit') delete owner.camera
+      else owner.camera = mode === 'custom' ? { mode, center:[...center], tilt:20, zoom:3 } : { mode }
+      adjust()
+      changed()
+    }),controls)
+    adjust()
+  }
+
   function legDetails(trip, leg, index) {
     const details = el('details')
     details.open = expanded.has(leg)
@@ -249,6 +276,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
     details.append(el('summary', t('Details', '細節')))
     const settings = grid(text(t('Leg title', '路段標題'), leg, 'title'), text(t('Note', '備註'), leg, 'note'))
     details.append(settings)
+    cameraEditor(details, leg, doc.places[leg.to].coordinates)
     if (leg.mode === 'flight') {
       settings.append(field(t('Arc', '弧高'), leg.arc, (v) => { leg.arc = v }, 'number'))
     } else {
@@ -455,6 +483,8 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
     minimal: t('Minimal', '簡約'), vintage: t('Vintage', '復古'),
     atlas: t('Atlas', '地圖集'), pastel: t('Pastel', '粉彩'),
   }, doc.theme ?? 'natural', (v) => { doc.theme = v; changed() }))
+  cameraEditor(root, doc, doc.overview)
+  root.append(el('p',t('Shared shots stay fixed. Override other shots in leg details.','共用鏡頭保持固定，其他路段可在細節中個別設定。'),'hint'))
   const history = doc.showPreviousRoute === 'group' ? 'group' : doc.showPreviousRoute ? 'show' : 'hide'
   root.append(pick(t('Completed routes', '已完成的路徑'), {
     hide: t('Hide', '隱藏'),

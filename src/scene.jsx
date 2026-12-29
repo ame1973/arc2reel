@@ -91,7 +91,25 @@ function fixedPose({ first, last }) {
   return shots.get(first).clone()
 }
 export function pose(l, t) {
-  if (l.camera.first !== l.camera.last) return fixedPose(l.camera)
+  // Explicit shared shots always win over individual or film presets.
+  const { mode, center, zoom, tilt: angle } = l.view
+  if (l.camera.first !== l.camera.last || mode === 'fixed') return fixedPose(l.camera)
+  if (mode === 'custom') return camera({ target: unit(...center), range: 4 / zoom, tilt: angle, focusY: 924 })
+  if (mode !== 'auto') {
+    const position = track(l).path(t)
+    const target = position.clone().normalize()
+    const elevation = position.length() - 1
+    const distance = clamp(l.d / R, 0.00008, 1.3)
+    if (mode === 'panorama') return camera({ target, range: 3.65, tilt: 0, focusY: 960 })
+    if (mode === 'follow') {
+      // Look directly down on elevated flights so the vehicle stays centred.
+      return camera({ target, range: distance * 0.86 + elevation, tilt: l.mode === 'F' ? 0 : 32, focusY: 924 })
+    }
+    // A smooth pullback peaks halfway along the actual track, including bends.
+    const lift = Math.sin(Math.PI * t) ** 2
+    return camera({ target, range: distance * (0.56 + 1.9 * lift) + elevation,
+      tilt: l.mode === 'F' ? 18 * (1 - lift) : 40 - 24 * lift, focusY: 924 })
+  }
   const { a, b, samples } = track(l)
   const flight = l.mode === 'F'
   // Travel a short way over the great circle, with an ease-in at takeoff and settling at arrival.
@@ -153,6 +171,8 @@ export function transition(c1, c2, anchor, t) {
     p2 = screen(anchor, c2)
   const z1 = -anchor.clone().applyMatrix4(c1.matrixWorldInverse).z,
     z2 = -anchor.clone().applyMatrix4(c2.matrixWorldInverse).z
+  // A deliberately off-centre custom view can put the anchor behind the lens.
+  if (z1 <= 0 || z2 <= 0) return t < 0.5 ? c1 : c2
   const z = Math.exp(mix(Math.log(z1), Math.log(z2), t))
   const cam = c1.clone()
   cam.quaternion.slerp(c2.quaternion, t)
@@ -242,7 +262,7 @@ function trace(l, t, cam, overview = false) {
   const n = fractions ? fractions.findIndex((f) => f >= t) : Math.ceil(t * 100)
   let d = '', command = 'M'
   for (const p of samples.slice(0, n).concat([path(t)])) {
-    if (overview && !visible(p, cam)) {
+    if (overview && (!visible(p, cam) || p.clone().applyMatrix4(cam.matrixWorldInverse).z >= -cam.near)) {
       command = 'M'
       continue
     }
@@ -383,7 +403,10 @@ export function Live({ l, cam, elapsed }) {
   const vis = ease((stay + rate) / (3 * rate)) * ease((l.hold * 0.73 - stay) / (3 * rate))
   const keep = l.id < l.camera.last && legs[l.id + 1].historyStart <= l.id
   const opacity = keep ? 1 : 1 - ease((stay - l.hold * 0.44) / Math.max(1, l.hold * 0.4))
-  const history = legs.slice(l.historyStart, l.id)
+  const panorama = l.view.mode === 'panorama' && l.camera.first === l.camera.last
+  const crop = l.view.mode !== 'auto'
+  const history = legs.slice(panorama ? 0 : l.historyStart, l.id)
+  const show = (v) => !crop || (visible(v, cam) && v.clone().applyMatrix4(cam.matrixWorldInverse).z < -cam.near)
   return (
     <>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
@@ -391,7 +414,7 @@ export function Live({ l, cam, elapsed }) {
         {history.map((previous) => (
           <Line
             key={previous.id}
-            d={previousTrace(previous, cam)}
+            d={panorama ? trace(previous, 1, cam, true) : previousTrace(previous, cam)}
             c={previous.color}
             width={4}
             flight={previous.mode === 'F'}
@@ -403,29 +426,29 @@ export function Live({ l, cam, elapsed }) {
         ))}
         <g opacity={opacity}>
           <Line
-            d={trace(l, 1, cam)}
+            d={trace(l, 1, cam, crop)}
             c="#e3f4ff"
             width={flight ? 3 : 3.6}
             flight={flight}
             opacity={0.46}
           />
           <Line
-            d={trace(l, u, cam)}
+            d={trace(l, u, cam, crop)}
             c={c}
             width={flight ? 7.5 : 6.2}
             flight={flight}
           />
-          <Dot p={origin} c={c} r={r} />
+          {show(point(l.a)) && <Dot p={origin} c={c} r={r} />}
         </g>
-        <Dot p={dest} c={c} r={r} ring={stay < 0} />
-        <Vehicle
+        {show(point(l.b)) && <Dot p={dest} c={c} r={r} ring={stay < 0} />}
+        {show(track(l).path(u)) && <Vehicle
           {...p}
           mode={l.mode}
           color={c}
           size={l.mode === 'B' || l.mode === 'V' ? 88 : size}
-        />
+        />}
       </svg>
-      {vis > 0 && (
+      {vis > 0 && show(point(l.b)) && (
         <Sign
           name={l.b}
           x={dest[0]}

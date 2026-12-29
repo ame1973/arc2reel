@@ -64,6 +64,7 @@ A successful calculation replaces the current line. Failure keeps it. Check the 
 | `intro`, `outro` | At least 1.0 and 1.3 seconds respectively. |
 | `fps`, `aspectRatio` | 30 (default) or 60; `9:16` (1080×1920, default), `4:5` (1080×1350), `1:1` (1080×1080), `16:9` (1920×1080). |
 | `theme` | Globe and overlay preset: `natural` (default), `midnight`, `minimal`, `vintage`, `atlas` or `pastel`. Night lights are illustrative. Applied satellite overlays retain their original imagery. |
+| `camera` | Film default or leg override: `{"mode":"auto"}`. Also accepts `follow`, `fixed`, `cinematic`, `panorama` (retain visible previous routes) and `custom` with `center` [longitude, latitude], `zoom` 1–100000 and `tilt` 0–65°. Shared shots always use fixed framing. |
 | `showPreviousRoute` | `false` (default) hides completed legs, `true` shows just the previous leg in the trip, and `"group"` keeps all completed paths within the current camera group. Both overview shots always show all routes. |
 | `maps`, `credits` | Local map definitions and nonempty source attribution. |
 

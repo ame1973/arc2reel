@@ -64,6 +64,7 @@ Studio 每次查詢前都會要求確認。「查詢經緯度」會將地名和�
 | `intro`、`outro` | 片頭至少 1.0 秒，片尾至少 1.3 秒。 |
 | `fps`、`aspectRatio` | 30（預設）或 60；`9:16`（1080×1920，預設）、`4:5`（1080×1350）、`1:1`（1080×1080）、`16:9`（1920×1080）。 |
 | `theme` | 地球與字幕主題：`natural`（預設）、`midnight`、`minimal`、`vintage`、`atlas` 或 `pastel`。夜景亮點為示意，套用的衛星圖層保留原始影像。 |
+| `camera` | 全片預設或路段設定：`{"mode":"auto"}`。另有 `follow` 跟隨、`fixed` 固定、`cinematic` 電影、`panorama` 全景（保留可見足跡）和 `custom` 自訂。自訂需填 `center` ［經度，緯度］、`zoom` 1–100000、`tilt` 0–65°。共用鏡頭一律固定。 |
 | `showPreviousRoute` | `false`（預設）隱藏已完成路徑；`true` 只顯示同一趟的上一段；`"group"` 保留目前鏡頭群組內所有已完成路徑。片頭片尾一律顯示全部路線。 |
 | `maps`、`credits` | 本機地圖設定，以及不可空白的素材署名。 |
 

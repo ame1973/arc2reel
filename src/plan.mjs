@@ -127,9 +127,20 @@ export function cameraGroups(trip, offset = 0) {
 }
 
 // Compile JSON into a frame plan shared by the CLI and the browser bundle.
+function checkCamera(settings, path) {
+  if (settings === undefined) return
+  check(isObject(settings) && ['auto', 'follow', 'fixed', 'cinematic', 'panorama', 'custom'].includes(settings.mode), `Invalid ${path}.mode`)
+  if (settings.mode === 'custom') {
+    check(coord(settings.center), `Invalid ${path}.center`)
+    check(Number.isFinite(settings.zoom) && settings.zoom >= 1 && settings.zoom <= 100000, `Invalid ${path}.zoom`)
+    check(Number.isFinite(settings.tilt) && settings.tilt >= 0 && settings.tilt <= 65, `Invalid ${path}.tilt`)
+  }
+}
+
 export function compile(doc) {
   check(isObject(doc), 'Expected an itinerary object')
   filmTheme(doc.theme)
+  checkCamera(doc.camera, 'camera')
   const { places, maps } = doc
   const { showPreviousRoute = false } = doc
   check(typeof showPreviousRoute === 'boolean' || showPreviousRoute === 'group', 'Invalid showPreviousRoute')
@@ -189,6 +200,7 @@ export function compile(doc) {
       const path = `${location}.legs[${index}]`
       check(leg.shareCamera === undefined || typeof leg.shareCamera === 'boolean', `Invalid ${path}.shareCamera`)
       check(index > 0 || !leg.shareCamera, `${path}.shareCamera needs a preceding leg in this trip`)
+      checkCamera(leg.camera, `${path}.camera`)
       const camera = cameras[index]
       const historyStart = showPreviousRoute === 'group' ? camera.first
         : showPreviousRoute && index > 0 ? legs.length - 1 : legs.length
@@ -243,6 +255,7 @@ export function compile(doc) {
         layer: leg.layer,
         note: localize(leg.note, doc.language),
         camera,
+        view: leg.camera ?? doc.camera ?? { mode: 'auto' },
         historyStart,
       }
       cursor = planned.end

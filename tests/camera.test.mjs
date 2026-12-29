@@ -78,3 +78,21 @@ test('a single group crop covers detours, applies one layer and leaves adjacent 
   for (const leg of target.legs) setSatellite(doc, leg, null)
   assert.deepEqual(doc.maps.layers, {})
 })
+
+test('leg cameras override the film default without breaking shared shot boundaries', () => {
+  const doc = demo()
+  for (const mode of ['auto', 'cinematic', 'follow', 'fixed', 'panorama']) {
+    doc.camera = { mode }
+    assert.equal(compile(doc).legs[1].view.mode,mode)
+  }
+  const custom = { mode: 'custom', center:[130,33], tilt:25, zoom:12 }
+  doc.trips[0].legs[1].camera = custom
+  const plan = compile(doc)
+  assert.deepEqual(plan.legs[1].view, custom)
+  assert.equal(plan.legs[0].view.mode, 'panorama')
+  assert.equal(plan.legs[5].camera, plan.legs[7].camera)
+  for (const bad of [{ tilt:90 },{ zoom:0 },{ center:[-190,0] },{ mode:'unknown' }]) {
+    doc.camera = { ...custom, ...bad }
+    assert.throws(() => compile(doc), /camera/)
+  }
+})
