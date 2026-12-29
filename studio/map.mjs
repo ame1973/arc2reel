@@ -46,9 +46,9 @@ export function mapEditor(root, doc, t, addPlace, refresh, seek) {
   const base = new Image()
   const status = el('p', '', 'hint')
   const select = el('select')
-  select.setAttribute('aria-label', t('Focus route', '聚焦路段'))
+  select.setAttribute('aria-label', t('Focus route'))
   const legs = []
-  const choices = { all: t('All places', '所有地點') }
+  const choices = { all: t('All places') }
   doc.trips.forEach((trip, n) => {
     if (!trip.from) return
     const groups = cameraGroups(trip)
@@ -195,13 +195,13 @@ export function mapEditor(root, doc, t, addPlace, refresh, seek) {
   select.onchange = fit
   const tools = el('div', null, 'tools')
   const zoom = (k) => { scale = Math.min(100000, Math.max(2.5,scale*k)); paint() }
-  tools.append(pick(t('Map tool','地圖工具'), {
-    move:t('Drag pins or bends','拖曳圖釘或轉折點'), add:t('Add place','新增地點'),
-    stop:t('Insert stop on route','點路線插入站點'), bend:t('Bend ground route','點地面路線加轉折'),
-  },mode,(v) => { mode = v }), button('−',()=>zoom(0.5)),button('+',()=>zoom(2)),button(t('Fit','置中'),fit),
-  button(t('Camera preview','預覽鏡頭'),()=>seek(Math.max(0,legs.indexOf(focus)))))
+  tools.append(pick(t('Map tool'), {
+    move:t('Drag pins or bends'), add:t('Add place'),
+    stop:t('Insert stop on route'), bend:t('Bend ground route'),
+  },mode,(v) => { mode = v }), button('−',()=>zoom(0.5)),button('+',()=>zoom(2)),button(t('Fit'),fit),
+  button(t('Camera preview'),()=>seek(Math.max(0,legs.indexOf(focus)))))
   root.classList.add('mapPanel')
-  root.append(select, tools, canvas, status, el('p',t('Select a leg to edit bends. White: approximate framing. Gold: imagery bounds. Flights are schematic.','選取路段後可拖曳轉折點。白框為估計取景，金框為衛星圖範圍。航線為示意。'),'hint'))
+  root.append(select, tools, canvas, status, el('p',t('Select a leg to edit bends. White: approximate framing. Gold: imagery bounds. Flights are schematic.'),'hint'))
   base.onload = paint
   base.src = '/assets/earth.jpg'
   fit()

@@ -34,7 +34,7 @@ npm run studio
 
 Open [ArcToReel Studio](http://127.0.0.1:4173/) on the same computer. Choose **Load example** or **Import JSON**.
 
-The language menu sets one language for both preview and export: English, Traditional Chinese, Simplified Chinese, Japanese, Spanish or French. Custom text is not automatically translated.
+The interface menu switches between English and Traditional Chinese and is remembered in this browser. The separate film language menu sets the language for both preview and export: English, Traditional Chinese, Simplified Chinese, Japanese, Spanish or French. Custom text is not automatically translated.
 
 ![Studio itinerary editor and video preview](docs/studio.png)
 

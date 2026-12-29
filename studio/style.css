@@ -206,3 +206,10 @@ nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
 .tripTools { margin-bottom:10px }
 .tripTools [draggable] { cursor:grab }
 .trip.folded > :not(.tripHead,.tripTools) { display:none }
+.bar .tools { flex-wrap:wrap; align-items:end; padding:8px 0 }
+.bar label { flex:1 0 116px }
+.bar label select { display:block; margin-top:2px }
+@media (max-width:815px) {
+  .bar .tools { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .bar label { min-width:0 }
+}

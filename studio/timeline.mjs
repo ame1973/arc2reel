@@ -31,7 +31,7 @@ export function tripTools(doc, trip, index, card, t, refresh) {
     doc.trips.splice(to, 0, item)
     refresh()
   }
-  const handle = button(t('⠿ Move', '⠿ 拖曳'), () => {})
+  const handle = button(t('⠿ Move'), () => {})
   handle.draggable = true
   handle.ondragstart = (e) => e.dataTransfer.setData('application/x-trip', String(index))
   card.ondragover = (e) => { if (e.dataTransfer.types.includes('application/x-trip')) e.preventDefault() }
@@ -49,14 +49,14 @@ export function tripTools(doc, trip, index, card, t, refresh) {
   function toggle() {
     const closed = collapsed.has(trip)
     card.classList.toggle('folded', closed)
-    fold.textContent = closed ? t('Expand','展開') : t('Collapse','摺疊')
+    fold.textContent = closed ? t('Expand') : t('Collapse')
     fold.setAttribute('aria-expanded', !closed)
   }
   toggle()
   tools.append(fold, handle)
-  if (index) tools.append(button(t('↑ Up','↑ 上移'), () => move(index,index-1)))
-  if (index+1 < doc.trips.length) tools.append(button(t('↓ Down','↓ 下移'), () => move(index,index+1)))
-  tools.append(button(t('Duplicate','複製'), () => {
+  if (index) tools.append(button(t('↑ Up'), () => move(index,index-1)))
+  if (index+1 < doc.trips.length) tools.append(button(t('↓ Down'), () => move(index,index+1)))
+  tools.append(button(t('Duplicate'), () => {
     doc.trips.splice(index+1,0,structuredClone(trip))
     refresh()
   }))
@@ -68,29 +68,29 @@ export function timeline(root, doc, t, refresh, seek) {
   const tools = el('div', null, 'tools')
   const target = el('input')
   target.type = 'number'; target.step = '0.1'; target.min = 0; target.value = '60'
-  target.setAttribute('aria-label', t('Target duration (s)','目標秒數'))
+  target.setAttribute('aria-label', t('Target duration (s)'))
   const note = el('p', null, 'hint')
   const track = el('div', null, 'track')
-  const fit = button(t('Fit to duration','自動分配時長'), () => {
+  const fit = button(t('Fit to duration'), () => {
     if (retime(doc,target.valueAsNumber)) refresh()
-    else note.textContent = t('Allow 0.1 s per leg plus titles and stays. Use 0.1 s steps.', '請保留片頭尾、停留及每段至少 0.1 秒，並以 0.1 秒為單位。')
+    else note.textContent = t('Allow 0.1 s per leg plus titles and stays. Use 0.1 s steps.')
   })
-  tools.append(el('h3', t('Timeline','時間軸')),target,el('span','s'),fit)
+  tools.append(el('h3', t('Timeline')),target,el('span','s'),fit)
   panel.append(tools,track,note)
   root.append(panel)
   panel.update = (plan) => {
     fit.disabled = !plan
     track.replaceChildren()
-    if (!plan) { note.textContent = t('Complete your itinerary to edit timing.', '完成行程後可編輯時間軸。'); return }
+    if (!plan) { note.textContent = t('Complete your itinerary to edit timing.'); return }
     const { fps } = plan
-    note.textContent = t('Select a leg to preview. Drag its right edge to change travel time. Stripes mark stays.', '點路段預覽，拖曳右緣調整移動時間。斜紋為停留時間。')
+    note.textContent = t('Select a leg to preview. Drag its right edge to change travel time. Stripes mark stays.')
     const segment = (length) => {
       const box = el('div',null,'segment')
       box.style.width = `${length / fps * 54}px`
       track.append(box)
       return box
     }
-    segment(plan.introFrames).textContent = t('Intro','片頭')
+    segment(plan.introFrames).textContent = t('Intro')
     for (const leg of plan.legs) {
       const box = segment(leg.end-leg.start)
       const title = `${leg.i+1}.${leg.index+1} ${placeName(doc,leg.b)}`
@@ -101,7 +101,7 @@ export function timeline(root, doc, t, refresh, seek) {
       const resize = el('input')
       resize.type = 'range'; resize.min = 0.1; resize.max = Math.max(60,leg.move/fps*2); resize.step = 0.1
       resize.value = leg.move/fps
-      resize.setAttribute('aria-label', `${title} · ${t('Travel seconds','移動秒數')}`)
+      resize.setAttribute('aria-label', `${title} · ${t('Travel seconds')}`)
       const apply = (value) => { doc.trips[leg.i].legs[leg.index].moveSeconds = value; refresh() }
       resize.onchange = () => apply(resize.valueAsNumber)
       // The visible grip uses relative pointer travel; the native range supports keys.
@@ -120,6 +120,6 @@ export function timeline(root, doc, t, refresh, seek) {
       }
       box.append(text,bar,grip,resize)
     }
-    segment(plan.outroFrames).textContent = t('Outro','片尾')
+    segment(plan.outroFrames).textContent = t('Outro')
   }
 }

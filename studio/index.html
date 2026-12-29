@@ -13,46 +13,47 @@
     <div class="bar">
       <h1><img src="/assets/logo.svg" width="40" height="40" alt="">ArcToReel <span>Studio</span></h1>
       <div class="tools">
-        <select id="language" aria-label="Language · 語言"></select>
-        <button id="import" data-en="Import JSON" data-zh="匯入 JSON"></button>
+        <label><span data-message="Interface"></span><select id="uiLanguage"></select></label>
+        <label><span data-message="Film language"></span><select id="language"></select></label>
+        <button id="import" data-message="Import JSON"></button>
         <input type="file" id="file" accept=".json,application/json" hidden>
-        <button id="save" data-en="Save JSON" data-zh="儲存 JSON"></button>
+        <button id="save" data-message="Save JSON"></button>
       </div>
     </div>
   </header>
   <main>
     <section class="workspace">
       <div class="heading">
-        <h2 data-en="Trip editor" data-zh="行程編輯"></h2>
-        <select id="template" aria-label="Load template"></select>
+        <h2 data-message="Trip editor"></h2>
+        <select id="template" data-label="Load template"></select>
       </div>
       <div id="summary" aria-live="polite"></div>
       <div class="tools history">
-        <button id="undo" data-en="↶ Undo" data-zh="↶ 復原"></button>
-        <button id="redo" data-en="↷ Redo" data-zh="↷ 重做"></button>
-        <select id="recent" aria-label="Recent drafts · 最近草稿"></select>
+        <button id="undo" data-message="↶ Undo"></button>
+        <button id="redo" data-message="↷ Redo"></button>
+        <select id="recent" data-label="Recent drafts"></select>
         <span id="saved" class="hint" role="status"></span>
       </div>
       <nav id="tabs"></nav>
       <div id="downloads"></div>
       <div id="editor"></div>
       <p id="problem" role="alert"></p>
-      <p class="hint attribution"><span data-en="Optional online lookups:" data-zh="選用線上查詢："></span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · Nominatim · BRouter · Overpass</p>
+      <p class="hint attribution"><span data-message="Optional online lookups:"></span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · Nominatim · BRouter · Overpass</p>
     </section>
     <aside>
       <div class="screen">
         <div class="monitor"><span id="caption"></span><span id="format"></span></div>
         <div id="stage"></div>
-        <select id="scope" aria-label="Preview range · 預覽範圍"></select>
+        <select id="scope" data-label="Preview range"></select>
         <div id="scrub" hidden>
-          <input id="frame" type="range" min="0" value="0" aria-label="Time · 時間">
+          <input id="frame" type="range" min="0" value="0" data-label="Time">
           <output id="clock"></output>
-          <label><input type="checkbox" id="live"><span data-en="Auto" data-zh="自動更新"></span></label>
+          <label><input type="checkbox" id="live"><span data-message="Auto"></span></label>
         </div>
-        <button id="preview" data-en="▷ Preview video" data-zh="▷ 預覽影片"></button>
+        <button id="preview" data-message="▷ Preview video"></button>
       </div>
       <div class="output">
-        <div class="heading"><h3 data-en="Output" data-zh="輸出影片"></h3><span id="resolution"></span></div>
+        <div class="heading"><h3 data-message="Output"></h3><span id="resolution"></span></div>
         <button class="primary" id="render"></button>
         <progress hidden id="progress" max="1"></progress>
         <div id="status" role="status"></div>
@@ -61,10 +62,10 @@
     </aside>
   </main>
   <dialog id="source">
-    <h2 data-en="Edit itinerary JSON" data-zh="編輯行程 JSON"></h2>
+    <h2 data-message="Edit itinerary JSON"></h2>
     <textarea id="raw" aria-label="JSON" spellcheck="false"></textarea>
     <p id="parseError" role="alert"></p>
-    <div class="tools"><button id="cancel" data-en="Cancel" data-zh="取消"></button><button class="primary" id="apply" data-en="Apply JSON" data-zh="套用 JSON"></button></div>
+    <div class="tools"><button id="cancel" data-message="Cancel"></button><button class="primary" id="apply" data-message="Apply JSON"></button></div>
   </dialog>
 </body>
 </html>
