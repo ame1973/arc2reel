@@ -46,7 +46,7 @@ Select **Map** from the timeline to focus the same leg. The thicker orange path 
 
 ## Set the look and camera
 
-Choose a globe theme and a default camera in **Film settings**. Override the camera in a leg’s **Details**. For a fixed shot across a drive, ferry and second drive:
+Compare [themes and camera examples](gallery.md), then choose a globe theme and a default camera in **Film settings**. Override the camera in a leg’s **Details**. For a fixed shot across a drive, ferry and second drive:
 
 1. Add both ports so the trip has three separate legs.
 2. On the ferry and second drive, check **Share camera with previous leg**. The group stays fixed even if the film uses a moving camera.
