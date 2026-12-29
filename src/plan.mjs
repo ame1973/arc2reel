@@ -1,3 +1,4 @@
+import { filmTheme } from './themes.mjs'
 import { isLanguage, isLabel, label as localize, languages } from './languages.mjs'
 
 // Two frames per 0.1 s timing step, independent of the final export rate.
@@ -128,6 +129,7 @@ export function cameraGroups(trip, offset = 0) {
 // Compile JSON into a frame plan shared by the CLI and the browser bundle.
 export function compile(doc) {
   check(isObject(doc), 'Expected an itinerary object')
+  filmTheme(doc.theme)
   const { places, maps } = doc
   const { showPreviousRoute = false } = doc
   check(typeof showPreviousRoute === 'boolean' || showPreviousRoute === 'group', 'Invalid showPreviousRoute')

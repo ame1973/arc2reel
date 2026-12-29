@@ -2,6 +2,7 @@ import React from 'react'
 import { Img, staticFile } from 'remotion'
 import {
   config,
+  theme,
   trips,
   palette,
   visited,
@@ -10,9 +11,7 @@ import {
 } from './trips.mjs'
 import { clamp } from './Globe'
 import { captions, placeName as localizedPlace } from './languages.mjs'
-const base = '#08172d',
-  ice = '#c2d9ee',
-  gold = '#ffce75'
+const { ink: base, ice, accent: gold } = theme
 const regionNames = new Intl.DisplayNames([config.language ?? 'en'], { type: 'region' })
 const copy = captions(config.language)
 const placeName = (key) => localizedPlace(config, key)

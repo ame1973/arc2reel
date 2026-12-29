@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { delayRender, continueRender, cancelRender, staticFile } from 'remotion'
 import * as T from 'three'
-import { config, width, height } from './trips.mjs'
+import { config, width, height, theme } from './trips.mjs'
 const viewport = 1920 * width / height
 const clusters = config.maps.layers ?? {}
 export const rad = Math.PI / 180
@@ -83,6 +83,25 @@ void main(){
   float cover=smoothstep(.04,1.45,min(edge.x,edge.y))*(1.-smoothstep(.65,1.7,footprint));
   vec3 detail=texture2D(localMap,uvLocal).rgb;
   base=mix(base,detail,cover);
+  const int styleId = ${theme.id};
+  float light = dot(base,vec3(.299,.587,.114));
+  float land = smoothstep(-.055,.01,base.g-base.b);
+  if(styleId==1){
+    // Warm highlights suggest illuminated settlements, not measured lights.
+    float lights = smoothstep(.44,.79,light)*land;
+    base=mix(vec3(.008,.03,.105),vec3(.06,.21,.34),land*light*1.6)+lights*vec3(1.,.63,.27);
+  }else if(styleId==2){
+    base=mix(vec3(.31,.61,.75),vec3(.84,.88,.78),smoothstep(.25,.75,land));
+  }else if(styleId==3){
+    float paper=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);
+    base=mix(vec3(.22,.20,.17),vec3(.96,.8,.51),light)+paper*.042;
+  }else if(styleId==4){
+    vec2 grid=abs(fract(ll/10.+.5)-.5)*10.;
+    float rule=1.-smoothstep(.01,.075,min(grid.x,grid.y));
+    base=mix(vec3(.06,.26,.39),vec3(.6,.71,.47),land)*(.65+light)+rule*.18;
+  }else if(styleId==5){
+    base=mix(vec3(.52,.57,.83),vec3(.98,.72,.72),land)*(.75+light*.55);
+  }
   if(weight>0.0001){
    vec3 sat=overlayMap(sat0,rect0,ll,base);
    if(layers>1)sat=overlayMap(sat1,rect1,ll,sat);
@@ -91,7 +110,8 @@ void main(){
   }
   float limb=pow(1.-mu,3.);
   vec3 color=base*mix(.64,1.,smoothstep(.0,.59,mu))+vec3(.011,.028,.067);
-  color=mix(color,vec3(.16,.49,.86),limb*.87);
+  vec3 haze=styleId==3 ? vec3(.87,.62,.35) : styleId==5 ? vec3(.85,.63,.91) : vec3(.16,.49,.86);
+  color=mix(color,haze,limb*.87);
   color+=vec3(.40,.54,.58)*pow(1.-mu,14.);
   gl_FragColor=vec4(color,1.);
 }`
@@ -117,6 +137,12 @@ void main(){
  vec2 p=vec2(atan(-d.z,d.x),asin(d.y))*2050.;
  bg+=vec3(.8,.88,1.)*(stars(p,19.)*.46+stars(p+9.,48.)*.97+stars(p-33.,11.)*.21);
  bg+=vec3(.025,.17,.42)*exp(-gap*13.)+vec3(.15,.44,.69)*exp(-gap*100.);
+ const int styleId = ${theme.id};
+ if(styleId==1) bg*=vec3(.55,.74,1.15);
+ if(styleId==2) bg=vec3(.10,.19,.28)+.035*coord.y;
+ if(styleId==3) bg=vec3(.15,.095,.06)+bg.b*.23;
+ if(styleId==4) bg=vec3(.025,.105,.14)+bg*.25;
+ if(styleId==5) bg=vec3(.16,.11,.25)+bg.b*vec3(.57,.29,.53);
  gl_FragColor=vec4(bg,1.);
 }`
 async function build(canvas) {

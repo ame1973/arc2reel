@@ -230,3 +230,11 @@ test('invalid leg fields identify the offending trip and leg', () => {
     assert.throws(() => compile(doc), /trips\[0\]\.legs\[2\]/)
   }
 })
+
+test('globe themes change styling only and reject unknown presets', async () => {
+  const { themes, filmTheme } = await import('../src/themes.mjs')
+  const doc = JSON.parse(readFileSync('examples/demo.json'))
+  assert.equal(filmTheme(), themes.natural)
+  for (const theme of Object.keys(themes)) assert.deepEqual(compile({ ...doc, theme }), compile(doc))
+  for (const theme of ['bad', null, 'constructor']) assert.throws(() => compile({ ...doc, theme }))
+})

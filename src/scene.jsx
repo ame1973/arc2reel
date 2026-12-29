@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { config, legs, R, fps } from './trips.mjs'
+import { config, legs, R, fps, theme } from './trips.mjs'
 import { camera, unit, screen, rad, clamp, ease, mix } from './Globe'
 import { Vehicle, Sign } from './Graphics'
 import { stationPoint, groundPath } from './ground-path'
@@ -267,6 +267,7 @@ function previousTrace(leg, cam) {
   return points.length > 1 ? 'M' + points.join('L') : ''
 }
 function Line({ d, c, flight, width, opacity = 1 }) {
+  width *= theme.stroke
   return (
     <g
       opacity={opacity}
@@ -280,7 +281,7 @@ function Line({ d, c, flight, width, opacity = 1 }) {
         d={d}
         stroke={c}
         strokeWidth={width * 2.8}
-        opacity=".4"
+        opacity={theme.glow}
         filter="url(#glow)"
       />
       <path d={d} stroke={c} strokeWidth={width} />

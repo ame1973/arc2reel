@@ -450,6 +450,11 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
       changed()
     }),
   ))
+  root.append(pick(t('Globe theme', '地球主題'), {
+    natural: t('Natural Earth', '自然地球'), midnight: t('Midnight', '午夜'),
+    minimal: t('Minimal', '簡約'), vintage: t('Vintage', '復古'),
+    atlas: t('Atlas', '地圖集'), pastel: t('Pastel', '粉彩'),
+  }, doc.theme ?? 'natural', (v) => { doc.theme = v; changed() }))
   const history = doc.showPreviousRoute === 'group' ? 'group' : doc.showPreviousRoute ? 'show' : 'hide'
   root.append(pick(t('Completed routes', '已完成的路徑'), {
     hide: t('Hide', '隱藏'),
