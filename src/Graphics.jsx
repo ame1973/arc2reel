@@ -34,7 +34,7 @@ const Flag = ({ id, w = 46 }) => (
 export function Vehicle({ mode, color: c, x, y, angle, size }) {
   return (
     <g
-      transform={`translate(${x} ${y}) rotate(${mode === 'T' || mode === 'V' ? 0 : mode === 'B' ? angle - 90 : angle}) scale(${size / 100})`}
+      transform={`translate(${x} ${y}) rotate(${mode === 'F' || mode === 'C' ? angle : 0}) scale(${size / 100})`}
     >
       <g
         strokeLinejoin="round"
