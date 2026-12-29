@@ -61,8 +61,11 @@ vec3 overlayMap(sampler2D image,vec4 rect,vec2 ll,vec3 base){
  vec2 uv=(ll-rect.xy)/rect.zw;
  vec2 edge=min(uv,vec2(1.)-uv);
  vec4 c=texture2D(image,uv);
+ // A mosaic can have missing tiles inside its bounds. Use a coarser alpha
+ // sample to feather those seams without softening the detailed RGB image.
+ float coverage=texture2D(image,uv,4.).a;
  float valid=smoothstep(.003,.085,min(edge.x,edge.y))*c.a;
- return mix(base,c.rgb,valid);
+ return mix(base,c.rgb,valid*smoothstep(.45,1.,coverage));
 }
 varying vec2 texUV;
 varying vec3 vPos;
