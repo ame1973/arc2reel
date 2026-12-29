@@ -48,6 +48,8 @@ The language menu sets one language for both preview and export: English, Tradit
 
 The total is the intro, travel, stays and outro added together. To travel by **car → ferry → car**, add both ports as places and create three legs. Each has its own route and timing. A *place* is a stop; a *region* groups trips for the counter. The first destination’s flag sets the region unless you choose another one on a cross-border trip.
 
+**Timeline** in Itinerary: select a leg to preview its midpoint, drag its edge to retime, or fit travel to a total duration. Titles and stays keep their lengths. Drag Move onto another trip to reorder.
+
 **Map** uses the bundled Earth image. Select a leg, zoom and drag pins or bends. Choose a tool to add a place, insert a stop or bend a ground route. Camera preview renders the actual midpoint; the white rectangle only estimates framing.
 
 ### Preview and export

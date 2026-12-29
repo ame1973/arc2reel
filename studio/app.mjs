@@ -110,6 +110,7 @@ function validate() {
     }
     const plan = compile(doc)
     ranges(plan)
+    document.querySelector('.timeline')?.update(plan)
     valid = true
     $('problem').textContent = ''
     $('summary').textContent = [
@@ -120,6 +121,7 @@ function validate() {
     ].join('   /   ')
   } catch (error) {
     valid = false
+    document.querySelector('.timeline')?.update(null)
     $('summary').textContent = t('Check the itinerary', '請檢查行程設定')
     $('problem').textContent = error.message.includes('station pins')
       ? t('Route endpoints changed. Check the coordinates or use a straight line in Details. ', '路段端點已改變。請在細節中更新座標或改用直線示意。') + error.message

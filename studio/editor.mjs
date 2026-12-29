@@ -1,3 +1,4 @@
+import { timeline, tripTools } from './timeline.mjs'
 import { mapEditor } from './map.mjs'
 import { label, placeName } from '../src/languages.mjs'
 import { cameraGroups, formats } from '../src/plan.mjs'
@@ -307,6 +308,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
   function tripCard(trip, index) {
     const card = el('section', null, 'trip')
     card.style.setProperty('--route', trip.color)
+    tripTools(doc, trip, index, card, t, refresh)
     const top = el('div', null, 'tripHead')
     top.append(el('strong', t(`Trip ${index + 1}`, `第 ${index + 1} 趟`)))
     top.append(el('span', `${trip.legs.length} ${t('legs', '個路段')}`, 'hint'))
@@ -429,6 +431,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
       return
     }
     root.append(el('p', t('Choose a starting point for each trip. Add it again as the last stop for a round trip.', '每趟旅程可選不同的出發地。需要往返時，最後一站請再選一次出發地。'), 'hint'))
+    timeline(root, doc, t, refresh, seek)
     doc.trips.forEach(tripCard)
     root.append(button(t('+ Add trip', '＋ 新增旅程'), () => {
       doc.trips.push({ from: '', title: t('New trip', '新旅程'), dates: '01.01 – 01.02', color: '#198c98', legs: [] })

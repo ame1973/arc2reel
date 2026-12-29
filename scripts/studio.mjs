@@ -21,7 +21,7 @@ const assets = new Map([
   ['/flags.json', 'node_modules/flag-icons/country.json'],
   ...[
     'studio/satellite-library.mjs', 'studio/satellite-jobs.mjs', 'studio/controls.mjs', 'studio/satellite-dialog.mjs', 'studio/satellite.mjs',
-    'studio/map.mjs', 'assets/earth.jpg', 'studio/history.mjs', 'studio/app.mjs', 'studio/editor.mjs', 'studio/model.mjs', 'studio/style.css',
+    'studio/timeline.mjs', 'studio/map.mjs', 'assets/earth.jpg', 'studio/history.mjs', 'studio/app.mjs', 'studio/editor.mjs', 'studio/model.mjs', 'studio/style.css',
     'src/plan.mjs', 'src/languages.mjs', 'assets/NotoSansTC.ttf', 'assets/logo.svg',
     'examples/demo.json', 'examples/round-trip.json', 'examples/world.json',
     'docs/demo-preview.mp4', 'docs/demo-preview.zh-TW.mp4',

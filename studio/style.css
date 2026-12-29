@@ -191,3 +191,18 @@ nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
 .mapPanel .tools { margin:10px 0; align-items:end }
 .mapPanel canvas { display:block; width:100%; touch-action:none; cursor:crosshair; border-radius:10px }
 .mapPanel .hint { min-height:22px; padding-top:4px }
+.timeline { margin-top:16px; min-width:0 }
+.timeline .tools,.tripTools { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.timeline h3 { margin-right:auto }
+.timeline input { width:74px }
+.timeline :is(input,button),.tripTools button { padding:5px 8px; font-size:13px }
+.track { display:flex; overflow-x:auto; gap:2px; padding:10px 0; margin:4px 0 }
+.segment { flex:none; position:relative; min-width:64px; font-size:13px; font-weight:600; background:var(--edge); line-height:44px; text-align:center }
+.segment button { width:100%; height:44px; padding-right:20px; border:0; background:white; border-bottom:5px solid #1374c4; border-radius:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.segment span:not(.grip) { position:absolute; bottom:0; right:0; height:6px; background:repeating-linear-gradient(120deg,#ba611b 0 4px,white 4px 6px); pointer-events:none }
+.grip { position:absolute; inset:0 0 0 auto; width:22px; background:#ffffffbd; cursor:ew-resize; touch-action:none; font-size:20px }
+.segment input { position:absolute; width:1px; opacity:0; pointer-events:none }
+.segment:focus-within { outline:2px solid var(--accent); outline-offset:-2px }
+.tripTools { margin-bottom:10px }
+.tripTools [draggable] { cursor:grab }
+.trip.folded > :not(.tripHead,.tripTools) { display:none }

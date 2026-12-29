@@ -239,3 +239,17 @@ test('map edits wrap the dateline and preserve both halves of a track', async ()
   assert.deepEqual(trip.legs[index+1].line.coordinates.slice(1),track.slice(1))
   compile(doc)
 })
+
+test('target duration uses exact tenths and does not change pauses or short invalid requests', async () => {
+  const { retime } = await import('../studio/timeline.mjs')
+  const doc = toStudio(demo)
+  const before = structuredClone(doc)
+  assert.equal(retime(doc, 2), false)
+  assert.deepEqual(doc, before)
+  for (const seconds of [60, 14.7, 120]) {
+    assert.ok(retime(doc, seconds))
+    const plan = compile(doc)
+    assert.equal(plan.totalFrames / plan.fps, seconds)
+    assert.deepEqual(plan.legs.map((l) => l.hold), compile(before).legs.map((l) => l.hold))
+  }
+})
