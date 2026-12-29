@@ -4,7 +4,8 @@ import { active, pollJobs, progress, watchJobs } from './satellite-jobs.mjs'
 import { satelliteLibrary } from './satellite-library.mjs'
 import { edit } from './editor.mjs'
 import { options, button, el } from './controls.mjs'
-import { toStudio, flagNames } from './model.mjs'
+import { history, recent, remember, forget } from './history.mjs'
+import { toStudio, flagNames, restore } from './model.mjs'
 
 const $ = (id) => document.getElementById(id)
 let chinese = false
@@ -91,7 +92,8 @@ function actions() {
   $('scope').disabled = !valid || busy
   $('preview').textContent = still ? t('Preview frame', '預覽畫格') : t('▷ Preview video', '▷ 預覽影片')
   $('render').disabled = $('preview').disabled = busy || !valid
-  $('save').disabled = !valid
+  historyControls()
+  $('save').textContent = valid ? t('Save JSON', '儲存 JSON') : t('Save draft', '儲存草稿')
   $('render').textContent = busy ? t('Working…', '處理中…') :
     t('Render video', '生成影片')
 }
@@ -126,7 +128,80 @@ function validate() {
   actions()
 }
 
-function changed() {
+const edits = history()
+let project, entries = [], saveTimer, unsaved = false
+function historyControls() {
+  const locked = busy && !background
+  $('undo').disabled = locked || !edits.available(-1)
+  $('redo').disabled = locked || !edits.available(1)
+  $('recent').disabled = locked || !entries.length
+  options($('recent'), {
+    '': t('Recent drafts…', '最近草稿…'),
+    ...Object.fromEntries(entries.map((item) => [item.id, `${item.title} · ${new Date(item.time).toLocaleString()}`])),
+    clear: t('Clear local drafts', '清除本機草稿'),
+  }, '')
+}
+function flush() {
+  clearTimeout(saveTimer)
+  if (!unsaved) return
+  try {
+    const title = doc.trips[0]?.title
+    const name = typeof title === 'string' ? title : title?.[doc.language] ?? title?.en ?? ''
+    entries = remember(localStorage, project, `${doc.year} ${name}`, edits.current())
+    $('saved').textContent = t('Saved locally ', '本機已儲存 ') + new Date().toLocaleTimeString()
+    unsaved = false
+    historyControls()
+  } catch { $('saved').textContent = t('Draft not saved. Download JSON.', '未能儲存草稿，請下載 JSON。') }
+}
+function schedule() {
+  unsaved = true
+  clearTimeout(saveTimer)
+  $('saved').textContent = t('Saving…', '儲存中…')
+  saveTimer = setTimeout(flush, 350)
+  historyControls()
+}
+window.addEventListener('pagehide', flush)
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush() })
+function step(direction) {
+  if (!edits.available(direction) || (busy && !background)) return
+  doc = edits.move(direction)
+  changed()
+  draw()
+}
+$('undo').onclick = () => step(-1)
+$('redo').onclick = () => step(1)
+document.addEventListener('keydown', (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || document.querySelector('dialog[open]')) return
+  const key = event.key.toLowerCase()
+  if (!['z', 'y'].includes(key)) return
+  event.preventDefault()
+  step(key === 'y' || event.shiftKey ? 1 : -1)
+})
+function resume(item) {
+  const data = restore(item.state)
+  load(data, false, item.id)
+  $('saved').textContent = t('Draft restored', '已恢復草稿')
+}
+$('recent').onchange = () => {
+  const id = $('recent').value
+  $('recent').value = ''
+  if (id === 'clear') {
+    if (!confirm(t('Delete all drafts from this browser?', '刪除此瀏覽器中的所有草稿？'))) return
+    forget(localStorage)
+    clearTimeout(saveTimer)
+    unsaved = false
+    entries = []
+    $('saved').textContent = ''
+    historyControls()
+  } else if (id && canReplace()) {
+    flush()
+    const item = entries.find((item) => item.id === id)
+    if (item) resume(item)
+  }
+}
+function changed(field) {
+  edits.record(doc, field)
+  schedule()
   revision++
   dirty = true
   $('caption').textContent = t('Previous preview · refresh to update', '行程已修改，請重新預覽')
@@ -192,14 +267,21 @@ function draw() {
   validate()
 }
 
-function load(data, example = false) {
+function load(data, example = false, restoredId) {
   const selected = doc?.language
-  doc = toStudio(data)
+  const next = restoredId ? data : toStudio(data)
+  flush()
+  unsaved = false
+  $('saved').textContent = ''
+  doc = next
+  project = restoredId ?? crypto.randomUUID()
   revision++
   $('scope').value = 'all'
   autoFrame()
   if (example && selected) doc.language = selected
   chinese = doc.language.startsWith('zh')
+  edits.reset(doc)
+  if (!example && !restoredId) schedule()
   tab = 'places'
   dirty = !example
   $('results').replaceChildren()
@@ -232,14 +314,23 @@ $('file').onchange = async (event) => {
   const file = event.target.files[0]
   event.target.value = ''
   if (!file || !canReplace()) return
-  try { load(JSON.parse(await file.text())) }
+  try {
+    const input = JSON.parse(await file.text())
+    if (input.studioDraft === 1) {
+      const draft = restore(input.state)
+      // Only accept editable draft shapes; compilation may still fail.
+      if (!Object.hasOwn(formats, draft.aspectRatio) || !Object.hasOwn(languages, draft.language) || !draft.places || !draft.maps) throw Error('Invalid draft')
+      load(draft, false, crypto.randomUUID())
+      schedule()
+    } else load(input)
+  }
   catch (error) { $('status').textContent = error.message }
 }
 $('save').onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
+  const url = URL.createObjectURL(new Blob([JSON.stringify(valid ? doc : { studioDraft: 1, state: edits.current() }, null, 2)], { type: 'application/json' }))
   const a = el('a')
   a.href = url
-  a.download = `itinerary-${doc.year}.json`
+  a.download = `${valid ? 'itinerary' : 'draft'}-${doc.year}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
   dirty = false
@@ -247,7 +338,9 @@ $('save').onclick = () => {
 $('cancel').onclick = () => $('source').close()
 $('apply').onclick = () => {
   try {
-    load(JSON.parse($('raw').value))
+    doc = toStudio(JSON.parse($('raw').value))
+    changed()
+    draw()
     $('source').close()
   } catch (error) { $('parseError').textContent = error.message }
 }
@@ -333,6 +426,8 @@ $('preview').onclick = () => run('preview')
 $('render').onclick = () => run('render')
 try {
   flags = (await request('/flags.json')).filter(({ code }) => /^[a-z]{2}$/.test(code))
-  load(await request('/examples/demo.json'), 'demo')
+  try { entries = recent(localStorage) } catch { entries = [] }
+  if (entries.length && confirm(t('Restore last local draft?', '恢復上次的本機草稿？') + ` ${entries[0].title}`)) resume(entries[0])
+  else load(await request('/examples/demo.json'), 'demo')
 }
 catch (error) { $('problem').textContent = error.message }

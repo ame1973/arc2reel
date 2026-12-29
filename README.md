@@ -53,7 +53,7 @@ The total is the intro, travel, stays and outro added together. To travel by **c
 - **Still frame**: scrub to a time, then preview or enable Auto to refresh after edits. Frames render locally without locking the editor.
 - **Preview video** renders the selected leg, trip or full film at **20 fps** and 40% of the output width and height. Play or scrub through the MP4 to check timing and labels. The English and Traditional Chinese demos include a sample video. After editing the itinerary, select **Preview video** to see your changes. If you only change the export frame rate, you can reuse the same preview.
 - **Render video** creates and verifies one full-resolution MP4. The default is 1080 × 1920 at 30 fps, H.264 `yuv420p` with silent stereo AAC. Download the movie and credits or find them in `out/studio-<job>-<language>/`.
-- **Save JSON** before reloading. Browser drafts are not saved automatically. Keep the terminal open and run only one preview or render at a time.
+- **Save JSON** for a portable copy. Studio keeps up to five drafts (including coordinates) in this browser. Restore or clear them from Recent drafts. Undo and redo use Ctrl+Z and Ctrl+Y. Incomplete drafts can be downloaded and reopened in Studio. Keep the terminal open and run only one preview or render at a time.
 
 Remotion may download Chrome Headless Shell on first use. Linux needs the [Chromium system libraries](https://www.remotion.dev/docs/miscellaneous/linux-dependencies). Ensure `ffmpeg` and `ffprobe` are on your `PATH` and FFmpeg supports `libx264`, AAC, `lavfi` and `blackframe`.
 

@@ -55,7 +55,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
     input.oninput = () => {
       input.setCustomValidity('')
       update(type === 'number' ? (input.value ? Number(input.value) : null) : input.value)
-      if (!draft) changed()
+      if (!draft) changed(input)
     }
     wrapper.append(input)
     return wrapper
@@ -254,7 +254,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
         let points
         try { points = JSON.parse(area.value) } catch { points = null }
         leg.line = { type: 'LineString', coordinates: points }
-        changed()
+        changed(area)
       }
       line.append(area)
       const message = el('p', '', 'hint')

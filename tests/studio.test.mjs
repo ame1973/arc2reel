@@ -203,3 +203,24 @@ test('preview scopes preserve absolute positions and never trim exports', async 
   for (const key of ['frame:400', 'leg:-1', 'trip:2', 'bad', 0]) assert.throws(() => job(key))
   assert.throws(() => validateJob({ action: 'render', config: demo, selection: 'trip:1' }))
 })
+
+test('undo coalesces typing, branches after undo and restores unfinished drafts', async () => {
+  const { history, recent, remember } = await import('../studio/history.mjs')
+  const doc = toStudio(demo)
+  const edits = history()
+  edits.reset(doc)
+  doc.year = 2
+  edits.record(doc, 'year')
+  doc.year = 2030
+  edits.record(doc, 'year')
+  assert.equal(edits.move(-1).year, demo.year)
+  assert.equal(edits.move(1).year, 2030)
+  edits.move(-1)
+  doc.trips = []
+  edits.record(doc)
+  assert.equal(edits.available(1), false)
+  const storage = { getItem() { return this.value }, setItem(_, value) { this.value = value } }
+  for (let i = 0; i < 7; i++) remember(storage, i, 'new', edits.current())
+  assert.deepEqual(recent(storage).map((draft) => draft.id), [6, 5, 4, 3, 2])
+  assert.deepEqual(JSON.parse(recent(storage)[0].state).doc.trips, [])
+})

@@ -183,3 +183,6 @@ nav button { white-space:nowrap }
 #scrub label { color:white }
 #scrub input { accent-color:var(--gold); padding:0 }
 #live { width:auto; margin-right:6px }
+.history { flex-wrap:wrap; margin-bottom:8px; gap:6px }
+.history :is(button,select) { padding:5px 8px; font-size:13px }
+#recent { width:auto; max-width:45% }

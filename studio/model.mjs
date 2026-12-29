@@ -95,3 +95,16 @@ export function removePlace(doc, key, replacement) {
   refreshLines(doc)
   syncRegions(doc)
 }
+
+// Remember which lines Studio may safely rebuild after an undo or reload.
+export function snapshot(doc) {
+  const direct = doc.trips.map((trip) => trip.legs.map((leg) => straightLines.has(leg.line)))
+  return JSON.stringify({ doc, direct })
+}
+export function restore(state) {
+  const { doc, direct } = JSON.parse(state)
+  doc.trips.forEach((trip, t) => trip.legs.forEach((leg, i) => {
+    if (direct[t][i] && leg.line) straightLines.add(leg.line)
+  }))
+  return doc
+}

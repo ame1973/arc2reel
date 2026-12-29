@@ -8,7 +8,7 @@ Run commands from the repository root. Start with `npm run check` for the demo, 
 
 If port 4173 is in use, choose another port (for example, `PORT=4175 npm run studio` in a POSIX shell) and open the address printed in the terminal. Use `127.0.0.1`, not `localhost`. After updating the project, restart the server and reload the page so the editor and rendering API use the same version.
 
-**Your edits aren’t in the player:** Select **Preview video** after changing the itinerary. The player does not update as you type. Use **Save JSON** before reloading the page.
+**Your edits aren’t in the player:** Select **Preview video** after changing the itinerary. For automatic still updates, select Still frame and enable Auto. Use Save JSON for a backup.
 
 ## Input and assets
 
