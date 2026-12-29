@@ -5,6 +5,46 @@ import { compile, distance, R } from '../src/plan.mjs'
 const demo = (suffix = '') =>
   JSON.parse(readFileSync(new URL(`../examples/demo${suffix}.json`, import.meta.url)))
 
+test('the one-minute world example has five Singapore round trips and airport-to-airport flights', () => {
+  const doc = JSON.parse(readFileSync(new URL('../examples/world.json', import.meta.url)))
+  // Satellite close-ups in the published film must not require private files in a fresh checkout.
+  assert.doesNotMatch(JSON.stringify(doc.maps), /sentinel-2\/|private\//)
+  for (const language of ['en', 'zh-TW']) {
+    for (const draft of [false, true]) {
+      const plan = compile({ ...doc, language, draft })
+      assert.equal(plan.totalFrames, 60 * plan.fps)
+      assert.equal(plan.trips.length, 5)
+      assert.deepEqual(plan.counts, { jp: 1, au: 1, us: 1, es: 1, za: 1 })
+      assert.equal(plan.legs.length, 22)
+      assert.equal(plan.visited.size, 14)
+      for (const { from, list } of plan.trips) {
+        assert.equal(from, 'Singapore')
+        assert.equal(list.at(-1).b, 'Singapore')
+        for (const { a, b, mode, note } of list) {
+          if (mode !== 'F') continue
+          const codes = [doc.places[a].iata, doc.places[b].iata]
+          for (const code of codes) assert.match(code, /^[A-Z]{3}$/)
+          assert.equal(note, codes.join(' → '))
+        }
+      }
+      assert.deepEqual(new Set(plan.legs.map((leg) => leg.mode)), new Set('FTCBV'))
+      assert.equal(plan.legs[0].title, language === 'en' ? 'Kyushu by sea' : '九州海岸行')
+      assert.deepEqual(plan.trips[0].list.slice(2, 5).map(({ mode, b }) => [mode, b]), [
+        ['V', 'KumamotoPort'], ['B', 'ShimabaraPort'], ['C', 'Fukuoka'],
+      ])
+    }
+  }
+})
+
+test('a sixth distinct region exceeds the compact counter but another visit does not', () => {
+  const doc = JSON.parse(readFileSync(new URL('../examples/world.json', import.meta.url)))
+  const another = structuredClone(doc.trips[1])
+  doc.trips.push(another)
+  assert.equal(compile(doc).counts.au, 2)
+  another.region = 'nz'
+  assert.throws(() => compile(doc), /five trip regions/)
+})
+
 // Isolate the Korea loop.
 function sample() {
   const doc = demo('.zh-TW')

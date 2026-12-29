@@ -1,0 +1,540 @@
+{
+  "language": "en",
+  "year": 2026,
+  "overview": [103.994, 1.3644],
+  "intro": 2.5,
+  "outro": 3.5,
+  "credits": "Earth imagery: NASA Earth Observatory (Blue Marble: Next Generation)",
+  "maps": {
+    "base": "earth.jpg",
+    "detail": {
+      "file": "korea.jpg",
+      "bounds": [
+        124,
+        32,
+        132,
+        41
+      ]
+    }
+  },
+  "fps": 30,
+  "aspectRatio": "9:16",
+  "showPreviousRoute": false,
+  "places": {
+    "Singapore": {
+      "name": {
+        "en": "Singapore",
+        "zh-TW": "新加坡"
+      },
+      "flag": "sg",
+      "iata": "SIN",
+      "coordinates": [103.994, 1.3644]
+    },
+    "Fukuoka": {
+      "name": {
+        "en": "Fukuoka",
+        "zh-TW": "福岡"
+      },
+      "flag": "jp",
+      "iata": "FUK",
+      "coordinates": [130.451, 33.5859]
+    },
+    "Kumamoto": {
+      "name": {
+        "en": "Kumamoto",
+        "zh-TW": "熊本",
+        "zh-CN": "熊本",
+        "ja": "熊本"
+      },
+      "flag": "jp",
+      "coordinates": [130.7079, 32.8031]
+    },
+    "KumamotoPort": {
+      "name": {
+        "en": "Kumamoto Port",
+        "zh-TW": "熊本港",
+        "zh-CN": "熊本港",
+        "ja": "熊本港",
+        "es": "Puerto de Kumamoto",
+        "fr": "Port de Kumamoto"
+      },
+      "flag": "jp",
+      "coordinates": [130.586, 32.761]
+    },
+    "ShimabaraPort": {
+      "name": {
+        "en": "Shimabara Port",
+        "zh-TW": "島原港",
+        "zh-CN": "岛原港",
+        "ja": "島原港",
+        "es": "Puerto de Shimabara",
+        "fr": "Port de Shimabara"
+      },
+      "flag": "jp",
+      "coordinates": [130.375, 32.744]
+    },
+    "Sydney": {
+      "name": {
+        "en": "Sydney",
+        "zh-TW": "雪梨"
+      },
+      "flag": "au",
+      "iata": "SYD",
+      "coordinates": [151.1772, -33.9399]
+    },
+    "Auckland": {
+      "name": {
+        "en": "Auckland",
+        "zh-TW": "奧克蘭"
+      },
+      "flag": "nz",
+      "iata": "AKL",
+      "coordinates": [174.785, -37.0082]
+    },
+    "SanFrancisco": {
+      "name": {
+        "en": "San Francisco",
+        "zh-TW": "舊金山"
+      },
+      "flag": "us",
+      "iata": "SFO",
+      "coordinates": [-122.375, 37.6188]
+    },
+    "LosAngeles": {
+      "name": {
+        "en": "Los Angeles",
+        "zh-TW": "洛杉磯"
+      },
+      "flag": "us",
+      "iata": "LAX",
+      "coordinates": [-118.4085, 33.9425]
+    },
+    "Dubai": {
+      "name": {
+        "en": "Dubai",
+        "zh-TW": "杜拜"
+      },
+      "flag": "ae",
+      "iata": "DXB",
+      "coordinates": [55.3644, 25.2532]
+    },
+    "Lisbon": {
+      "name": {
+        "en": "Lisbon",
+        "zh-TW": "里斯本"
+      },
+      "flag": "pt",
+      "iata": "LIS",
+      "coordinates": [-9.1359, 38.7742]
+    },
+    "Madrid": {
+      "name": {
+        "en": "Madrid",
+        "zh-TW": "馬德里"
+      },
+      "flag": "es",
+      "coordinates": [-3.6893, 40.4066]
+    },
+    "Barcelona": {
+      "name": {
+        "en": "Barcelona",
+        "zh-TW": "巴塞隆納"
+      },
+      "flag": "es",
+      "iata": "BCN",
+      "coordinates": [2.0833, 41.2974]
+    },
+    "Johannesburg": {
+      "name": {
+        "en": "Johannesburg",
+        "zh-TW": "約翰尼斯堡"
+      },
+      "flag": "za",
+      "iata": "JNB",
+      "coordinates": [28.246, -26.1392]
+    },
+    "CapeTown": {
+      "name": {
+        "en": "Cape Town",
+        "zh-TW": "開普敦"
+      },
+      "flag": "za",
+      "iata": "CPT",
+      "coordinates": [18.6021, -33.965]
+    }
+  },
+  "trips": [
+    {
+      "from": "Singapore",
+      "title": {
+        "en": "Kyushu by sea",
+        "zh-TW": "九州海岸行"
+      },
+      "dates": "02.14 – 02.21",
+      "color": "#2ad7c1",
+      "region": "jp",
+      "legs": [
+        {
+          "to": "Fukuoka",
+          "mode": "flight",
+          "moveSeconds": 1.8,
+          "holdSeconds": 0.7,
+          "note": "SIN → FUK"
+        },
+        {
+          "to": "Kumamoto",
+          "mode": "train",
+          "moveSeconds": 1.5,
+          "holdSeconds": 0.5,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [130.451, 33.5859],
+              [130.42, 33.59],
+              [130.402, 33.568],
+              [130.418, 33.487],
+              [130.491, 33.371],
+              [130.502, 33.319],
+              [130.491, 33.209],
+              [130.54, 33.07],
+              [130.574, 32.95],
+              [130.651, 32.86],
+              [130.689, 32.7905],
+              [130.7079, 32.8031]
+            ]
+          },
+          "note": {
+            "en": "Via Hakata",
+            "zh-TW": "經博多轉乘"
+          }
+        },
+        {
+          "to": "KumamotoPort",
+          "mode": "bicycle",
+          "moveSeconds": 2.1,
+          "holdSeconds": 0.5,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [130.7079, 32.8031],
+              [130.7061, 32.7998],
+              [130.6999, 32.7951],
+              [130.6913, 32.7888],
+              [130.6886, 32.7836],
+              [130.6853, 32.7775],
+              [130.681, 32.7722],
+              [130.6678, 32.771],
+              [130.6577, 32.7692],
+              [130.6488, 32.7664],
+              [130.64, 32.766],
+              [130.628, 32.7654],
+              [130.6174, 32.7641],
+              [130.602, 32.764],
+              [130.592, 32.7631],
+              [130.586, 32.761]
+            ]
+          }
+        },
+        {
+          "to": "ShimabaraPort",
+          "mode": "ferry",
+          "moveSeconds": 1.8,
+          "holdSeconds": 0.5,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [130.586, 32.761],
+              [130.58, 32.758],
+              [130.567, 32.755],
+              [130.4, 32.744],
+              [130.375, 32.744]
+            ]
+          },
+          "note": {
+            "en": "Ariake Sea",
+            "zh-TW": "橫渡有明海"
+          }
+        },
+        {
+          "to": "Fukuoka",
+          "mode": "car",
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [130.375, 32.744],
+              [130.371, 32.77],
+              [130.36, 32.804],
+              [130.323, 32.851],
+              [130.254, 32.869],
+              [130.173, 32.841],
+              [130.119, 32.827],
+              [130.053, 32.846],
+              [130.013, 32.872],
+              [129.989, 32.964],
+              [129.991, 33.069],
+              [130.011, 33.144],
+              [130.065, 33.197],
+              [130.154, 33.232],
+              [130.315, 33.305],
+              [130.51, 33.349],
+              [130.535, 33.453],
+              [130.485, 33.527],
+              [130.45, 33.57],
+              [130.451, 33.5859]
+            ]
+          },
+          "note": {
+            "en": "Via Isahaya",
+            "zh-TW": "經諫早回機場"
+          }
+        },
+        {
+          "to": "Singapore",
+          "mode": "flight",
+          "moveSeconds": 1.7,
+          "holdSeconds": 0.7,
+          "note": "FUK → SIN"
+        }
+      ]
+    },
+    {
+      "from": "Singapore",
+      "title": {
+        "en": "Across the Tasman",
+        "zh-TW": "跨越塔斯曼海"
+      },
+      "dates": "04.03 – 04.13",
+      "color": "#ffb85c",
+      "region": "au",
+      "legs": [
+        {
+          "to": "Sydney",
+          "mode": "flight",
+          "moveSeconds": 2.1,
+          "holdSeconds": 0.8,
+          "note": "SIN → SYD"
+        },
+        {
+          "to": "Auckland",
+          "mode": "flight",
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.7,
+          "note": "SYD → AKL"
+        },
+        {
+          "to": "Singapore",
+          "mode": "flight",
+          "moveSeconds": 2.1,
+          "holdSeconds": 0.7,
+          "note": "AKL → SIN"
+        }
+      ]
+    },
+    {
+      "from": "Singapore",
+      "title": {
+        "en": "California coast",
+        "zh-TW": "加州海岸公路"
+      },
+      "dates": "06.07 – 06.18",
+      "color": "#67c9ff",
+      "region": "us",
+      "legs": [
+        {
+          "to": "SanFrancisco",
+          "mode": "flight",
+          "moveSeconds": 2.7,
+          "holdSeconds": 0.8,
+          "note": "SIN → SFO"
+        },
+        {
+          "to": "LosAngeles",
+          "mode": "car",
+          "moveSeconds": 2.7,
+          "holdSeconds": 0.7,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [-122.375, 37.6188],
+              [-122.405, 37.65],
+              [-122.445, 37.738],
+              [-122.478, 37.805],
+              [-122.505, 37.762],
+              [-122.489, 37.64],
+              [-122.43, 37.46],
+              [-122.4, 37.25],
+              [-122.02, 36.97],
+              [-121.79, 36.81],
+              [-121.89, 36.6],
+              [-121.91, 36.5],
+              [-121.81, 36.25],
+              [-121.46, 35.9],
+              [-121.11, 35.56],
+              [-120.66, 35.28],
+              [-120.43, 34.95],
+              [-120.2, 34.47],
+              [-119.7, 34.42],
+              [-119.29, 34.28],
+              [-118.81, 34.02],
+              [-118.49, 34.01],
+              [-118.4085, 33.9425]
+            ]
+          },
+          "note": {
+            "en": "Highway 1",
+            "zh-TW": "加州一號公路"
+          }
+        },
+        {
+          "to": "Singapore",
+          "mode": "flight",
+          "moveSeconds": 2.4,
+          "holdSeconds": 0.7,
+          "note": "LAX → SIN"
+        }
+      ]
+    },
+    {
+      "from": "Singapore",
+      "title": {
+        "en": "Iberian escape",
+        "zh-TW": "葡萄牙與西班牙"
+      },
+      "dates": "09.12 – 09.26",
+      "color": "#ff9278",
+      "region": "es",
+      "legs": [
+        {
+          "to": "Dubai",
+          "mode": "flight",
+          "moveSeconds": 1.9,
+          "holdSeconds": 0.5,
+          "note": "SIN → DXB"
+        },
+        {
+          "to": "Lisbon",
+          "mode": "flight",
+          "moveSeconds": 1.8,
+          "holdSeconds": 0.6,
+          "note": "DXB → LIS"
+        },
+        {
+          "to": "Madrid",
+          "mode": "car",
+          "moveSeconds": 2,
+          "holdSeconds": 0.6,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [-9.1359, 38.7742],
+              [-9.141, 38.725],
+              [-9.17, 38.69],
+              [-9.138, 38.622],
+              [-8.9, 38.59],
+              [-8.48, 38.688],
+              [-7.91, 38.57],
+              [-7.59, 38.85],
+              [-7.17, 38.88],
+              [-6.97, 38.88],
+              [-6.345, 38.921],
+              [-5.88, 39.13],
+              [-5.46, 39.6],
+              [-4.83, 39.97],
+              [-4.36, 40.01],
+              [-3.87, 40.32],
+              [-3.6893, 40.4066]
+            ]
+          },
+          "note": {
+            "en": "Via Évora",
+            "zh-TW": "經埃武拉"
+          }
+        },
+        {
+          "to": "Barcelona",
+          "mode": "train",
+          "moveSeconds": 1.9,
+          "holdSeconds": 0.6,
+          "line": {
+            "type": "LineString",
+            "coordinates": [
+              [-3.6893, 40.4066],
+              [-3.65, 40.36],
+              [-3.36, 40.43],
+              [-2.61, 41.06],
+              [-1.82, 41.35],
+              [-0.91, 41.66],
+              [0.64, 41.62],
+              [1.27, 41.19],
+              [1.71, 41.34],
+              [2.14, 41.379],
+              [2.096, 41.359],
+              [2.086, 41.326],
+              [2.0833, 41.2974]
+            ]
+          },
+          "note": {
+            "en": "AVE + airport rail",
+            "zh-TW": "高鐵轉機場列車"
+          }
+        },
+        {
+          "to": "Dubai",
+          "mode": "flight",
+          "moveSeconds": 1.4,
+          "holdSeconds": 0.5,
+          "note": "BCN → DXB"
+        },
+        {
+          "to": "Singapore",
+          "mode": "flight",
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6,
+          "note": "DXB → SIN"
+        }
+      ]
+    },
+    {
+      "from": "Singapore",
+      "title": {
+        "en": "South Africa",
+        "zh-TW": "南非之旅"
+      },
+      "dates": "12.05 – 12.16",
+      "color": "#cfabff",
+      "region": "za",
+      "legs": [
+        {
+          "to": "Johannesburg",
+          "mode": "flight",
+          "moveSeconds": 1.8,
+          "holdSeconds": 0.5,
+          "note": "SIN → JNB"
+        },
+        {
+          "to": "CapeTown",
+          "mode": "flight",
+          "moveSeconds": 1.2,
+          "holdSeconds": 0.6,
+          "note": "JNB → CPT"
+        },
+        {
+          "to": "Johannesburg",
+          "mode": "flight",
+          "moveSeconds": 1.3,
+          "holdSeconds": 0.4,
+          "note": "CPT → JNB"
+        },
+        {
+          "to": "Singapore",
+          "mode": "flight",
+          "moveSeconds": 1.6,
+          "holdSeconds": 0.6,
+          "note": "JNB → SIN"
+        }
+      ]
+    }
+  ]
+}

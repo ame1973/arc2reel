@@ -10,7 +10,7 @@ A **place** is a route endpoint. Use a stable ID as the key in `places`, for exa
 
 - Coordinates are **[longitude, latitude]** in degrees, within [−180, 180] and [−90, 90]. An optional `pin` overrides the animated endpoint for all adjacent legs, including flights. Distance still uses `coordinates`.
 - Choose a country or region by name and flag in Studio. In JSON, use the corresponding two-letter lowercase code for `flag`, such as `fr` for France.
-- A **region** groups trips for the counter. The first arrival counts the trip once under its destination’s flag. For a cross-border trip, `trip.region` may specify another visited flag, excluding that trip’s starting point. The overlay fits up to three distinct regions. No separate region list is needed.
+- A **region** groups trips for the counter. The first arrival counts the trip once under its destination’s flag. For a cross-border trip, `trip.region` may specify another visited flag, excluding that trip’s starting point. The overlay fits up to five distinct regions. With four or five, it shows flags and two-letter codes instead of full names. No separate region list is needed.
 
 ## Trips and legs
 
@@ -101,7 +101,7 @@ Studio and the CLI resolve `sentinel-2/<hash>.png` in `private/sentinel-2/`, eve
 
 ## Maps
 
-All three examples work with the bundled maps. If you add your own images, use the folder for your workflow:
+All examples work with the bundled maps. If you add your own images, use the folder for your workflow:
 
 - **Studio:** Put custom maps in `assets/`. Importing JSON does not import images from the same folder as the JSON file.
 - **Command line:** By default, maps come from `assets/`. If a `maps/` folder exists beside your JSON file, the command reads maps from that folder instead. For `private/mytrip.json`, copy all referenced maps into `private/maps/`, including `earth.jpg` and `korea.jpg` if you still use them.

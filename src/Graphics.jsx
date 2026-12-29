@@ -271,16 +271,29 @@ const Center = ({ y, children, style }) => (
   </div>
 )
 export function Regions({ data }) {
+  const regions = Object.keys(counts)
+  if (regions.length > 3) {
+    return (
+      <div style={{ ...row, justifyContent: 'space-between', height: 66 }}>
+        {regions.map((id) => (
+          <div key={id} style={{ ...row, gap: 10, fontSize: 35, fontWeight: 750 }}>
+            <Flag id={id} w={42} />
+            <span style={{ fontSize: 26, color: ice }}>{id.toUpperCase()}</span>
+            {data[id]}
+          </div>
+        ))}
+      </div>
+    )
+  }
   return (
     <div
       style={{
         ...row,
-        justifyContent:
-          Object.keys(counts).length === 1 ? 'center' : 'space-between',
+        justifyContent: regions.length === 1 ? 'center' : 'space-between',
         height: 66,
       }}
     >
-      {Object.keys(counts).map((id, i) => (
+      {regions.map((id, i) => (
         <React.Fragment key={id}>
           {i !== 0 && (
             <div style={{ width: 1.5, height: 38, background: '#c0dfff45' }} />

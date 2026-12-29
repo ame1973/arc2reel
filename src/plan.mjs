@@ -164,7 +164,7 @@ export function compile(doc) {
     return code
   })
   const counts = Object.fromEntries(regions.map((code) => [code, 0]))
-  check(Object.keys(counts).length <= 3, 'At most three trip regions fit on the cover')
+  check(Object.keys(counts).length <= 5, 'At most five trip regions fit on the cover')
   const pin = (key) => places[key].pin ?? places[key].coordinates
   const legs = []
   const visited = new Set()
