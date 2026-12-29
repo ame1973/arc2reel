@@ -131,8 +131,17 @@ export function pose(l, t) {
     bounds.y - focusY + dy * 0.09 * (t - 0.5),
   )
 }
+// Pull back for journeys that extend beyond the overview hemisphere.
+const centre = unit(...config.overview)
+const globalView = legs.some(({ a, b }) =>
+  centre.angleTo(point(a)) > Math.PI / 2 || centre.angleTo(point(b)) > Math.PI / 2)
 export const wide = (f = 0) =>
-  camera({
+  camera(globalView ? {
+    target: unit(config.overview[0] + 48 * f, config.overview[1]),
+    range: 3.55 + 0.18 * f,
+    tilt: 0,
+    focusY: 970,
+  } : {
     target: unit(config.overview[0] + 1.4 * f, config.overview[1]),
     range: 1.13 + 0.085 * f,
     tilt: 43 + 3 * f,
@@ -222,16 +231,26 @@ export function follow(l, elapsed) {
   }
   return cam
 }
-function trace(l, t, cam) {
+// SVG sits above the globe, so test the line of sight against the unit sphere.
+// An elevated flight can still be visible beyond the surface horizon.
+function visible(p, { position: eye }) {
+  const horizon = Math.sqrt(Math.max(0, eye.length() ** 2 - 1) * Math.max(0, p.length() ** 2 - 1))
+  return eye.x * p.x + eye.y * p.y + eye.z * p.z + horizon >= 1 - 1e-9
+}
+function trace(l, t, cam, overview = false) {
   const { samples, path, fractions } = track(l)
   const n = fractions ? fractions.findIndex((f) => f >= t) : Math.ceil(t * 100)
-  const pts = samples
-    .slice(0, n)
-    .concat([path(t)])
-    .map((p) => screen(p, cam))
-  return pts
-    .map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2))
-    .join('')
+  let d = '', command = 'M'
+  for (const p of samples.slice(0, n).concat([path(t)])) {
+    if (overview && !visible(p, cam)) {
+      command = 'M'
+      continue
+    }
+    const [x, y] = screen(p, cam)
+    d += command + x.toFixed(2) + ',' + y.toFixed(2)
+    command = 'L'
+  }
+  return d
 }
 // Walk back from the shared stop. A distant flight may pass behind the
 // zoomed-in camera; projecting it through the near plane draws false streaks.
@@ -314,18 +333,18 @@ export function AllRoutes({ cam, alpha = 1 }) {
       {legs.map((l) => (
         <Line
           key={l.id}
-          d={trace(l, 1, cam)}
+          d={trace(l, 1, cam, true)}
           c={l.color}
           flight={l.mode === 'F'}
           width={l.mode === 'F' ? 5 : 3}
         />
       ))}
       {Array.from(stations).map(([b, c]) =>
-        !departures.has(b) ? (
+        !departures.has(b) && visible(point(b), cam) ? (
           <Dot key={b} p={screen(point(b), cam)} c={c} r={5} />
         ) : null,
       )}
-      {Array.from(departures, (id) => (
+      {Array.from(departures).filter((id) => visible(point(id), cam)).map((id) => (
         <Dot key={id} p={screen(point(id), cam)} c="#ffcf70" r={12} ring />
       ))}
     </svg>
@@ -350,7 +369,7 @@ export function Live({ l, cam, elapsed }) {
   const size = flight ? 88 : 64 + 12 * clamp(l.d / 250),
     r = flight ? 11 : 9
   const visited = Array.from(new Set(legs.slice(0, l.id).map((k) => k.b)))
-    .filter((n) => n !== l.a && n !== l.b)
+    .filter((n) => n !== l.a && n !== l.b && visible(point(n), cam))
     .map((n) => screen(point(n), cam))
     .filter(
       ([x, y]) =>
