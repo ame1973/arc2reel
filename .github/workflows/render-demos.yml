@@ -1,0 +1,48 @@
+name: Render Demos
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_world:
+        description: Also render the 60-second world itinerary in both languages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render ${{ matrix.example }} (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        example: ${{ fromJSON(inputs.include_world && '["demo","world"]' || '["demo"]') }}
+        language: [en, zh-TW]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          cache: npm
+      - name: Install rendering dependencies
+        run: |
+          npm ci
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk-bridge2.0-0t64 libgbm1 libasound2t64
+      - name: Render and verify the full movie and build README previews
+        env:
+          EXAMPLE: ${{ matrix.example }}
+          LANGUAGE: ${{ matrix.language }}
+        run: npm run preview:docs -- --render "$EXAMPLE" "$LANGUAGE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.example }}-${{ matrix.language }}
+          path: out/render-${{ matrix.example }}-${{ matrix.language }}/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
