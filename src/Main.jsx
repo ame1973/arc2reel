@@ -19,7 +19,7 @@ import {
   introFrames,
   outroFrames,
   outroStart,
-  totalFrames,
+  clip,
 } from './trips.mjs'
 import {
   AllRoutes,
@@ -128,7 +128,7 @@ function Frame({ f }) {
     </AbsoluteFill>
   )
 }
-const Film = () => <Frame f={useCurrentFrame()} />
+const Film = () => <Frame f={useCurrentFrame() + clip.offset} />
 registerRoot(() => (
   <Composition
     fps={fps}
@@ -136,6 +136,6 @@ registerRoot(() => (
     height={height}
     id="ArcToReel"
     component={Film}
-    durationInFrames={totalFrames}
+    durationInFrames={clip.length}
   />
 ))

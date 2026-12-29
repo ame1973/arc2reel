@@ -3,13 +3,14 @@ import { once } from 'node:events'
 import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { compile } from '../src/plan.mjs'
+import { compile, previewRange } from '../src/plan.mjs'
 const source = process.argv[2] ?? 'examples/demo.json'
 const name = path.parse(source).name
 const movie = path.resolve(
-  process.argv[3] ?? path.join('out', name, name + '.mp4'),
+  process.argv[3] || path.join('out', name, name + '.mp4'),
 )
 const plan = compile(JSON.parse(fs.readFileSync(source, 'utf8')))
+const { length: frames } = previewRange(plan, process.argv[4])
 const { width, height, fps } = plan
 const { streams, format } = JSON.parse(
   execFileSync('ffprobe', [
@@ -27,10 +28,10 @@ const v = streams.find((s) => s.codec_type === 'video'),
   a = streams.find((s) => s.codec_type === 'audio')
 assert.deepEqual(
   [v.codec_name, v.width, v.height, v.pix_fmt, v.avg_frame_rate, +v.nb_frames],
-  ['h264', width, height, 'yuv420p', fps + '/1', plan.totalFrames],
+  ['h264', width, height, 'yuv420p', fps + '/1', frames],
 )
 assert.deepEqual([a.codec_name, a.channels, +a.sample_rate], ['aac', 2, 48000])
-const seconds = plan.totalFrames / fps
+const seconds = frames / fps
 for (const s of [format, v, a])
   assert.ok(Math.abs(+s.duration - seconds) < 0.002)
 const common = ['-nostdin', '-v', 'error', '-xerror', '-i', movie]

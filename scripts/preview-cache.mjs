@@ -13,13 +13,14 @@ function fingerprint(paths) {
 }
 
 // Preview rate is fixed, so changing only the final export FPS is a cache hit.
-export function previewKey(config) {
+export function previewKey(config, selection = 'all') {
   const maps = mapFiles(config, '.work/studio/input.json')
   const assets = fingerprint([...maps.values(), ...overlayFiles(config).values()])
   if (!assets) return null
   return createHash('sha256')
     .update(JSON.stringify({ ...config, draft: true, fps: undefined }))
     .update(assets)
+    .update(selection)
     .digest('hex')
 }
 

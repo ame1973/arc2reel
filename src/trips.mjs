@@ -1,7 +1,9 @@
 import config from '../.work/arctoreel/input.json'
-import { compile } from './plan.mjs'
+import { compile, previewRange } from './plan.mjs'
 export { config }
 export { R } from './plan.mjs'
+const plan = compile(config)
+export const clip = previewRange(plan, config.previewSelection)
 export const {
   fps,
   width,
@@ -16,4 +18,4 @@ export const {
   outroFrames,
   totalFrames,
   outroStart,
-} = compile(config)
+} = plan

@@ -37,6 +37,12 @@
       <div class="screen">
         <div class="monitor"><span id="caption"></span><span id="format"></span></div>
         <div id="stage"></div>
+        <select id="scope" aria-label="Preview range · 預覽範圍"></select>
+        <div id="scrub" hidden>
+          <input id="frame" type="range" min="0" value="0" aria-label="Time · 時間">
+          <output id="clock"></output>
+          <label><input type="checkbox" id="live"><span data-en="Auto" data-zh="自動更新"></span></label>
+        </div>
         <button id="preview" data-en="▷ Preview video" data-zh="▷ 預覽影片"></button>
       </div>
       <div class="output">

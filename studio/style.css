@@ -178,3 +178,8 @@ nav button { white-space:nowrap }
   .satelliteEntry strong { font-size:14px }
   .satelliteEntry .tools { gap:6px }
 }
+#scope { margin-top:12px; color:white; background:var(--navy); border-color:#61728c }
+#scrub:not([hidden]) { display:flex; gap:12px; align-items:center; padding-top:8px; font-variant-numeric:tabular-nums; white-space:nowrap }
+#scrub label { color:white }
+#scrub input { accent-color:var(--gold); padding:0 }
+#live { width:auto; margin-right:6px }

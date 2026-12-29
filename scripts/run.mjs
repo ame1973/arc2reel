@@ -8,19 +8,21 @@ import sharp from 'sharp'
 import { frameWriter } from './frame-writer.mjs'
 import { mapFiles, overlayFiles } from './render-assets.mjs'
 import { movieTitle } from '../src/languages.mjs'
-import { compile } from '../src/plan.mjs'
+import { compile, previewRange } from '../src/plan.mjs'
 const require = createRequire(import.meta.url)
 const [action, source = 'examples/demo.json', ...requested] =
   process.argv.slice(2)
-if (!['check', 'preview', 'render'].includes(action))
+if (!['check', 'preview', 'render', 'still'].includes(action))
   throw Error('Use check, preview or render')
 const config = JSON.parse(fs.readFileSync(source, 'utf8'))
 const plan = compile(config)
-const { legs, visited, total, totalFrames, introFrames, counts, fps, width, height } = plan
+const selection = action === 'render' && config.draft ? requested.shift() : undefined
+const { length: totalFrames } = previewRange(plan, selection)
+const { legs, visited, total, introFrames, counts, fps, width, height } = plan
 const stem = path.parse(source).name
 if (!/^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(stem))
   throw Error('Use a simple filename without spaces')
-const out = path.resolve('out', stem)
+const out = path.resolve(action === 'still' ? '.work/studio' : 'out', stem)
 const work = path.resolve('.work/arctoreel')
 const pub = path.join(work, 'public')
 const files = mapFiles(config, source)
@@ -63,7 +65,7 @@ const shots = [
         ],
   ),
 ].sort((a, b) => a - b)
-if (shots.some((n) => !Number.isInteger(n) || n < 0 || n >= totalFrames))
+if (action !== 'render' && shots.some((n) => !Number.isInteger(n) || n < 0 || n >= totalFrames))
   throw Error('Invalid frame selection')
 // Acquire the lock before writing anything shared, including the credits.
 fs.mkdirSync(work, { recursive: true })
@@ -81,7 +83,7 @@ try {
   fs.mkdirSync(out, { recursive: true })
   fs.writeFileSync(path.join(out, 'credits.txt'), config.credits + '\n')
   fs.rmSync(pub, { recursive: true, force: true })
-  fs.writeFileSync(path.join(work, 'input.json'), JSON.stringify(config))
+  fs.writeFileSync(path.join(work, 'input.json'), JSON.stringify({ ...config, previewSelection: selection }))
   for (const [name, from] of files) {
     const dest = path.join(pub, name)
     fs.mkdirSync(path.dirname(dest), { recursive: true })

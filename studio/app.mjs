@@ -1,5 +1,5 @@
 import { compile, formats, previewFps } from '/src/plan.mjs'
-import { languages } from '/src/languages.mjs'
+import { languages, placeName } from '/src/languages.mjs'
 import { active, pollJobs, progress, watchJobs } from './satellite-jobs.mjs'
 import { satelliteLibrary } from './satellite-library.mjs'
 import { edit } from './editor.mjs'
@@ -56,7 +56,40 @@ function initialPreview(sample) {
   $('caption').textContent = t('Video preview', '影片預覽')
 }
 
+let background = false
+let timer, pending = false, revision = 0
+function autoFrame() {
+  clearTimeout(timer)
+  pending = false
+  if ($('scope').value !== 'still' || !$('live').checked || !valid) return
+  timer = setTimeout(() => {
+    if (busy) pending = true
+    else run('preview')
+  }, 550)
+}
+function clock() {
+  $('clock').textContent = `${(Number($('frame').value) / previewFps).toFixed(2)} s`
+}
+$('frame').oninput = () => { clock(); autoFrame() }
+$('scope').onchange = () => { actions(); autoFrame() }
+$('live').onchange = autoFrame
+function ranges(plan) {
+  const choices = { all: t('Full film', '完整影片'), still: t('Still frame', '單幀預覽') }
+  for (const [i, trip] of plan.trips.entries()) {
+    choices[`trip:${i}`] = `${i + 1} · ${trip.title}`
+    for (const leg of trip.list) {
+      choices[`leg:${leg.id}`] = `${i + 1}.${leg.index + 1}  ${placeName(doc, leg.a)} → ${placeName(doc, leg.b)}`
+    }
+  }
+  options($('scope'), choices, $('scope').value)
+  $('frame').max = Math.round(plan.totalFrames / plan.fps * previewFps) - 1
+  clock()
+}
 function actions() {
+  const still = $('scope').value === 'still'
+  $('scrub').hidden = !still
+  $('scope').disabled = !valid || busy
+  $('preview').textContent = still ? t('Preview frame', '預覽畫格') : t('▷ Preview video', '▷ 預覽影片')
   $('render').disabled = $('preview').disabled = busy || !valid
   $('save').disabled = !valid
   $('render').textContent = busy ? t('Working…', '處理中…') :
@@ -74,6 +107,7 @@ function validate() {
       throw Error(t('Add a trip and a destination.', '請新增旅程並加入目的地。'))
     }
     const plan = compile(doc)
+    ranges(plan)
     valid = true
     $('problem').textContent = ''
     $('summary').textContent = [
@@ -93,9 +127,11 @@ function validate() {
 }
 
 function changed() {
+  revision++
   dirty = true
   $('caption').textContent = t('Previous preview · refresh to update', '行程已修改，請重新預覽')
   validate()
+  autoFrame()
 }
 
 function draw() {
@@ -143,7 +179,7 @@ function draw() {
     })
   }
   options($('language'), languages, doc.language)
-  $('language').disabled = busy
+  $('language').disabled = busy && !background
   $('language').onchange = () => {
     doc.language = $('language').value
     chinese = doc.language.startsWith('zh')
@@ -151,14 +187,17 @@ function draw() {
     if (exampleFilm || !$('stage').querySelector('video')) initialPreview(exampleFilm)
     draw()
   }
-  $('downloads').inert = $('editor').inert = $('tabs').inert = busy
-  $('import').disabled = $('template').disabled = busy
+  $('downloads').inert = $('editor').inert = $('tabs').inert = busy && !background
+  $('import').disabled = $('template').disabled = busy && !background
   validate()
 }
 
 function load(data, example = false) {
   const selected = doc?.language
   doc = toStudio(data)
+  revision++
+  $('scope').value = 'all'
+  autoFrame()
   if (example && selected) doc.language = selected
   chinese = doc.language.startsWith('zh')
   tab = 'places'
@@ -231,16 +270,24 @@ function result(item, preview) {
 
 async function run(action) {
   if (!valid || busy) return
+  clearTimeout(timer)
+  pending = false
+  const scope = $('scope').value
+  const selection = action !== 'preview' ? undefined : scope === 'still' ? `frame:${$('frame').value}` : scope
+  const still = selection?.startsWith('frame:')
+  const version = revision
+  background = still
   busy = true
   const preview = action === 'preview'
   $('status').textContent = t('Preparing…', '準備中…')
   $('progress').hidden = false
   $('progress').removeAttribute('value')
-  draw()
+  if (still) actions()
+  else draw()
   try {
     let job = await request('/api/jobs', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ config: doc, action }),
+      body: JSON.stringify({ config: doc, action, selection }),
     })
     $('results').replaceChildren()
     while (true) {
@@ -252,17 +299,34 @@ async function run(action) {
       await new Promise((resolve) => setTimeout(resolve, 700))
       job = await request(`/api/jobs/${job.id}`)
     }
+    if (still) {
+      $('status').textContent = ''
+      if (version !== revision || selection !== `frame:${$('frame').value}`) return
+      const image = el('img')
+      image.src = job.result.url
+      image.alt = $('caption').textContent = t('Still frame', '畫格') + ` · ${$('clock').textContent}`
+      $('format').textContent = doc.aspectRatio
+      $('stage').classList.toggle('landscape', doc.aspectRatio === '16:9')
+      $('stage').replaceChildren(image)
+      exampleFilm = false
+      return
+    }
     result(job.result, preview)
+    if (preview) $('caption').textContent = $('scope').selectedOptions[0].text
     const previewStatus = job.cached
       ? t('Preview · reused verified video', '預覽影片 · 已重用驗證過的影片')
       : t('Preview · reduced resolution', '預覽影片 · 低解析度')
     $('status').textContent = preview ? previewStatus : t('Verified · saved in out/', '驗證完成，已存入 out/')
   } catch (error) {
     $('status').textContent = error.message
+    return
   } finally {
-    busy = false
+    busy = background = false
     $('progress').hidden = true
-    draw()
+    if (still) {
+      actions()
+      if (pending) autoFrame()
+    } else draw()
   }
 }
 $('preview').onclick = () => run('preview')

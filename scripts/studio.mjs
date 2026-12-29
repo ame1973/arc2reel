@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { createReadStream, statSync, mkdirSync, writeFileSync, unlinkSync } from 'node:fs'
+import { createReadStream, statSync, mkdirSync, writeFileSync, unlinkSync, rmSync, readFileSync } from 'node:fs'
 import { pipeline } from 'node:stream'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -8,7 +8,7 @@ import { extname } from 'node:path'
 import { createLookup } from './lookup.mjs'
 import { createSentinel, sentinelQueue } from './sentinel.mjs'
 import { previewCache, previewKey } from './preview-cache.mjs'
-import { compile } from '../src/plan.mjs'
+import { compile, previewRange } from '../src/plan.mjs'
 
 const host = '127.0.0.1'
 const types = {
@@ -42,10 +42,11 @@ function serve(req, res, file) {
   pipeline(createReadStream(file, { start, end }), res, () => {})
 }
 
-export function validateJob({ action, config, languages }) {
+export function validateJob({ action, config, languages, selection }) {
   if (!['preview', 'render'].includes(action)) throw Error('Unknown action')
   if (languages !== undefined) throw Error('Choose a single language in the itinerary')
-  return compile({ ...config, draft: action === 'preview' }).totalFrames
+  if (selection !== undefined && action !== 'preview') throw Error('Cannot trim an export')
+  return previewRange(compile({ ...config, draft: action === 'preview' }), selection).length
 }
 
 async function invoke(args, progress) {
@@ -63,7 +64,7 @@ async function invoke(args, progress) {
 }
 
 // Reuse the CLI lock and encoder. Neither input paths nor output paths come from the browser.
-async function processJob(job, { action, config }, files) {
+async function processJob(job, { action, config, selection }, files, stills) {
   mkdirSync('.work/studio', { recursive: true })
   const language = config.language ?? 'en'
   const name = `studio-${job.id}-${language}`
@@ -71,11 +72,26 @@ async function processJob(job, { action, config }, files) {
   job.language = language
   job.frame = 0
   const draft = action === 'preview'
+  const still = selection?.startsWith('frame:')
   writeFileSync(input, JSON.stringify({ ...config, draft }), { flag: 'wx', mode: 0o600 })
   try {
-    await invoke(['scripts/run.mjs', 'render', input], (n) => { job.frame = n })
+    if (still) {
+      const frame = Number(selection.slice(6))
+      const folder = `.work/studio/${name}`
+      const url = `/media/${name}/still.png`
+      try {
+        await invoke(['scripts/run.mjs', 'still', input, String(frame)])
+        stills.set(url, readFileSync(`${folder}/frame-${String(frame).padStart(4, '0')}.png`))
+        if (stills.size > 8) stills.delete(stills.keys().next().value)
+        job.result = { language, url, frame }
+        job.phase = 'done'
+      } finally { rmSync(folder, { recursive: true, force: true }) }
+      return
+    }
+    const clip = selection ? [selection] : []
+    await invoke(['scripts/run.mjs', 'render', input, ...clip], (n) => { job.frame = n })
     job.phase = 'verify'
-    await invoke(['scripts/verify.mjs', input])
+    await invoke(['scripts/verify.mjs', input, '', ...clip])
     const url = `/media/${name}/${name}.mp4`
     const credits = `/media/${name}/credits.txt`
     files.set(url, `out/${name}/${name}.mp4`)
@@ -103,6 +119,7 @@ export function createStudio(sentinel = createSentinel()) {
   const lookup = createLookup()
   const jobs = new Map()
   const files = new Map(assets)
+  const stills = new Map()
   const previews = previewCache(files)
   let busy = false
   return createServer(async (req, res) => {
@@ -131,6 +148,7 @@ export function createStudio(sentinel = createSentinel()) {
           } catch { return send(404, { error: 'image' }) }
         }
         if (req.url === '/api/sentinel/jobs') return send(200, downloads.jobs)
+        if (stills.has(req.url)) return res.writeHead(200, { 'Content-Type': 'image/png' }).end(stills.get(req.url))
         if (files.has(req.url)) return serve(req, res, files.get(req.url))
         const flag = /^\/flags\/([a-z]{2})\.svg$/.exec(req.url)
         if (flag) return serve(req, res, `node_modules/flag-icons/flags/4x3/${flag[1]}.svg`)
@@ -156,14 +174,15 @@ export function createStudio(sentinel = createSentinel()) {
       }
       if (req.url === '/api/lookup') return send(200, await lookup(data))
       const total = validateJob(data)
-      const key = data.action === 'preview' ? previewKey(data.config) : null
+      const key = data.action === 'preview' && !data.selection?.startsWith('frame:')
+        ? previewKey(data.config, data.selection) : null
       const cached = key && previews.get(key)
       if (cached) return send(200, { ...cached, cached: true })
       if (busy) return send(409, { error: 'Renderer busy. Wait for the current job.' })
       const job = { id: randomUUID(), phase: data.action, total }
       jobs.set(`/api/jobs/${job.id}`, job)
       busy = true
-      processJob(job, data, files)
+      processJob(job, data, files, stills)
         .then(() => previews.remember(key, job))
         .catch((error) => {
           job.error = error.message

@@ -271,3 +271,20 @@ export function compile(doc) {
     outroStart,
   }
 }
+
+// Keep the full plan for counters, camera transitions and route history.
+// Only the composition clock and the encoder see a shorter duration.
+export function previewRange(plan, selection = 'all') {
+  if (selection === 'all') return { offset: 0, length: plan.totalFrames }
+  const match = typeof selection === 'string' && /^(trip|leg|frame):(\d+)$/.exec(selection)
+  check(match, 'Invalid preview selection')
+  const index = Number(match[2])
+  if (match[1] === 'frame') {
+    check(index < plan.totalFrames, 'Invalid preview frame')
+    return { offset: index, length: 1 }
+  }
+  const list = match[1] === 'trip' ? plan.trips[index]?.list : [plan.legs[index]]
+  check(list?.[0], 'Invalid preview segment')
+  const offset = list[0].start
+  return { offset, length: list.at(-1).end - offset }
+}

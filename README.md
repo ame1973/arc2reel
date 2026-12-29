@@ -50,7 +50,8 @@ The total is the intro, travel, stays and outro added together. To travel by **c
 
 ### Preview and export
 
-- **Preview video** renders the entire film at **20 fps** and 40% of the output width and height. Play or scrub through the MP4 to check timing and labels. The English and Traditional Chinese demos include a sample video. After editing the itinerary, select **Preview video** to see your changes. If you only change the export frame rate, you can reuse the same preview.
+- **Still frame**: scrub to a time, then preview or enable Auto to refresh after edits. Frames render locally without locking the editor.
+- **Preview video** renders the selected leg, trip or full film at **20 fps** and 40% of the output width and height. Play or scrub through the MP4 to check timing and labels. The English and Traditional Chinese demos include a sample video. After editing the itinerary, select **Preview video** to see your changes. If you only change the export frame rate, you can reuse the same preview.
 - **Render video** creates and verifies one full-resolution MP4. The default is 1080 × 1920 at 30 fps, H.264 `yuv420p` with silent stereo AAC. Download the movie and credits or find them in `out/studio-<job>-<language>/`.
 - **Save JSON** before reloading. Browser drafts are not saved automatically. Keep the terminal open and run only one preview or render at a time.
 

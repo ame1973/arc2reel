@@ -191,3 +191,15 @@ test('studio serves only public editor resources and rejects foreign requests', 
   assert.equal((await submit('https://example.invalid')).status, 403)
   assert.equal((await submit(base)).status, 400)
 })
+
+test('preview scopes preserve absolute positions and never trim exports', async () => {
+  const { previewRange } = await import('../src/plan.mjs')
+  const plan = compile({ ...demo, draft: true })
+  const list = plan.trips[1].list
+  assert.deepEqual(previewRange(plan, 'trip:1'), { offset: list[0].start, length: list.at(-1).end - list[0].start })
+  const job = (selection) => validateJob({ action: 'preview', config: demo, selection })
+  assert.equal(job('leg:1'), plan.legs[1].move + plan.legs[1].hold)
+  assert.equal(job('frame:399'), 1)
+  for (const key of ['frame:400', 'leg:-1', 'trip:2', 'bad', 0]) assert.throws(() => job(key))
+  assert.throws(() => validateJob({ action: 'render', config: demo, selection: 'trip:1' }))
+})
