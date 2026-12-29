@@ -50,7 +50,7 @@ The total is the intro, travel, stays and outro added together. To travel by **c
 
 **Timeline** in Itinerary: select a trip and leg, then preview its midpoint or edit travel and stay times. Drag the right edge to retime, or fit travel to a total duration. Titles and stays keep their lengths. Drag Move onto another trip to reorder.
 
-**Map** uses the bundled Earth image. Select a leg, zoom and drag pins or bends. Choose a tool to add a place, insert a stop or bend a ground route. Camera preview renders the actual midpoint; the white rectangle only estimates framing.
+**Map** shares the selected leg with the timeline. Browse to pan, zoom with the wheel or select a route without moving pins. Choose Move pins to drag pins or bends, or select a tool to add a place, insert a stop or bend a ground route. Framing shows an approximate white guide and gold imagery bounds. Camera preview renders the actual midpoint.
 
 ### Preview and export
 

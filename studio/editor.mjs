@@ -212,7 +212,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek, view) {
       refresh()
     })
   }
-  if (tab === 'map') return mapEditor(root, doc, t, addPlace, refresh, seek)
+  if (tab === 'map') return mapEditor(root, doc, t, addPlace, refresh, seek, view, go)
   if (tab === 'places') {
     const heading = el('div', null, 'heading')
     heading.append(el('h3', t('Your places')), button(t('+ Add place'), () => addPlace(), 'add'))

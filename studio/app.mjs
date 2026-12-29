@@ -32,7 +32,7 @@ let busy = false
 let valid = false
 let dirty = false
 let exampleFilm = false
-let closeLibrary
+let closePanel
 let downloads = []
 
 function showDownloads() {
@@ -270,15 +270,15 @@ function draw() {
     b.setAttribute('aria-pressed', key === tab)
     $('tabs').append(b)
   }
-  closeLibrary?.()
-  closeLibrary = null
+  closePanel?.()
+  closePanel = null
   showDownloads()
   if (tab === 'sentinel') {
     $('editor').replaceChildren()
-    closeLibrary = satelliteLibrary($('editor'), doc, t, () => { changed(); draw() })
+    closePanel = satelliteLibrary($('editor'), doc, t, () => { changed(); draw() })
   } else {
     const countries = flagNames(flags, document.documentElement.lang)
-    edit(doc, tab, t, changed, draw, countries, (page) => {
+    closePanel = edit(doc, tab, t, changed, draw, countries, (page) => {
       tab = page
       draw()
       $('tabs').scrollIntoView({ block: 'nearest' })

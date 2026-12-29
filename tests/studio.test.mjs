@@ -261,3 +261,27 @@ test('timeline shows minute boundaries and snaps relative dragging to tenths', a
   assert.equal(dragTime(1.2, 24, 48), 1.7)
   assert.equal(dragTime(1.2, -300, 48), 0.1)
 })
+
+test('map fits across the dateline and zooms around the pointer', async () => {
+  const { frameMap, project, locate, zoomAt } = await import('../studio/map-geometry.mjs')
+  const view = frameMap([[179,12],[-179,13]],600,400)
+  assert.equal(view.x,-180)
+  assert.ok(view.scale > 100)
+  const point = [210,118]
+  const pin = locate(point,view,600,400)
+  const zoomed = zoomAt(view,point,2,600,400)
+  const [x,y] = project(pin,zoomed,600,400)
+  assert.ok(Math.hypot(x-point[0],y-point[1]) < 1e-8)
+})
+
+test('map splits wrapped lines for picking and keeps labels clear of neighbours', async () => {
+  const { labelBox, nearestSegment, segments } = await import('../studio/map-geometry.mjs')
+  const pieces = segments([[358,50],[2,50]],360,360)
+  assert.equal(pieces.length,2)
+  const lines = [{entry:1,pieces}]
+  for (const x of [1,359]) assert.equal(nearestSegment(lines,[x,50]).i,1)
+  assert.equal(nearestSegment(lines,[180,50]),undefined)
+  const first = labelBox(120,80,66,300,160,[])
+  const other = labelBox(125,80,66,300,160,[first])
+  assert.ok(other.right < first.x)
+})

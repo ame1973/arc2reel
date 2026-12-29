@@ -186,11 +186,7 @@ nav button { white-space:nowrap }
 .history { flex-wrap:wrap; margin-bottom:8px; gap:6px }
 .history :is(button,select) { padding:5px 8px; font-size:13px }
 #recent { width:auto; max-width:45% }
-nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
-.mapPanel { margin-top:14px }
-.mapPanel .tools { margin:10px 0; align-items:end }
-.mapPanel canvas { display:block; width:100%; touch-action:none; cursor:crosshair; border-radius:10px }
-.mapPanel .hint { min-height:22px; padding-top:4px }
+nav { flex-wrap:wrap; gap:8px }
 .tripTools { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px }
 .tripTools button { padding:5px 8px; font-size:13px }
 .tripTools [draggable] { cursor:grab }
@@ -259,4 +255,35 @@ nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
   #summary { white-space:normal; margin-bottom:10px }
   #tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:0 }
   #tabs button { margin:0; font-size:13px; padding:8px 0 }
+}
+.mapPanel { margin-top:16px; background:white; border:1px solid var(--edge); border-radius:14px; padding:14px }
+.mapControls,.mapTools,.mapFooter { display:flex; gap:6px; align-items:center }
+.mapPanel :is(select,button) { min-height:37px; padding:7px 11px; white-space:nowrap }
+.mapControls select { flex:1; font-weight:600 }
+.mapControls button:nth-child(-n+3) { width:38px; padding:0; font-size:22px }
+.mapTools { margin:12px 0; flex-wrap:wrap; gap:4px }
+.mapTools button { flex:1; border:1px solid transparent; background:var(--ice); font-size:13px }
+.mapPanel button[aria-pressed=true] { background:var(--navy); color:white }
+.mapPanel button:not([aria-pressed=true],.primary):not(:disabled):hover { background:#e1f5ef }
+.mapStage { position:relative; border-radius:10px; overflow:hidden; background:var(--navy) }
+.mapStage canvas { display:block; width:100%; height:clamp(330px,60cqw,510px); cursor:crosshair; touch-action:none }
+.mapStage canvas:focus-visible { outline-offset:-3px }
+.mapStage canvas[data-mode=browse] { cursor:grab }
+.mapStage canvas[data-mode=move] { cursor:move }
+.mapStage canvas:active { cursor:grabbing }
+.zoomBar { position:absolute; top:10px; right:10px; display:grid; border-radius:8px; overflow:hidden; box-shadow:0 1px 5px #04152688 }
+.zoomBar button { padding:3px 8px; border:0; border-radius:0; min-width:37px; font-size:12px }
+.zoomBar button:not(:last-child) { font-size:20px; border-bottom:1px solid var(--edge) }
+.zoomBar button:focus-visible { outline-offset:-3px }
+.mapStage output { position:absolute; bottom:10px; left:10px; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:white; background:#06162de0; pointer-events:none; border-radius:4px; padding:4px 8px; font-size:12px; font-variant-numeric:tabular-nums }
+.mapPanel .hint { padding:9px 0 12px }
+.mapFooter { justify-content:end; flex-wrap:wrap }
+.mapFooter button:first-child { margin-right:auto }
+@container (max-width:495px) {
+  .mapPanel { padding:10px }
+  .mapTools { display:grid; grid-template-columns:repeat(6,1fr) }
+  .mapTools button { grid-column:span 2 }
+  .mapTools button:nth-last-child(-n+2) { grid-column:span 3 }
+  .mapPanel button { padding-inline:5px; font-size:13px }
+  .mapStage canvas { height:clamp(340px,48vh,455px) }
 }

@@ -100,6 +100,7 @@ export function timeline(root, doc, t, refresh, seek, view, go, changed) {
   root.append(panel)
 
   function select(leg, focus) {
+    if (view.map) view.map.all = false
     view.index = leg.id
     view.leg = doc.trips[leg.i].legs[leg.index]
     if (focus) {
