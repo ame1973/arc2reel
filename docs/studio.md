@@ -14,9 +14,13 @@
 
 ![Studio with the five-trip example and film player](studio.png)
 
+[Earth imagery: NASA Earth Observatory](../NOTICE.md). Contains modified Copernicus Sentinel data 2025.
+
 ## Edit timing and trip order
 
 The top strip shows the whole film. Pick a trip to see its legs below. Select a leg or use the arrows to see its start and end times. Selecting a leg does not start a render. **Preview frame** renders its midpoint; **Details** jumps to the corresponding stop.
+
+![Fukuoka to Kumamoto selected above collapsed trips with their titles](images/timeline.png)
 
 - Drag a leg’s right edge to change travel time. Stripes show the stay. Both values use 0.1 s steps. Travel needs at least 0.1 s; a stay can be zero.
 - **Fit to duration** distributes travel time across the whole film using distance and transport mode. It leaves the intro, outro and stays unchanged. For example, fitting the seven-second round trip to ten seconds gives each flight 2.5 s.
@@ -25,6 +29,8 @@ The top strip shows the whole film. Pick a trip to see its legs below. Select a 
 ## Edit the map
 
 Select **Map** from the timeline to focus the same leg. The thicker orange path marks the selected route. Choose **All places** for the full itinerary. The map uses bundled imagery; it is not a live 3D preview.
+
+![The selected route from Fukuoka to Kumamoto highlighted in orange](images/map.jpg)
 
 | Tool | Action |
 | --- | --- |
@@ -47,6 +53,8 @@ Choose a globe theme and a default camera in **Film settings**. Override the cam
 3. Set **Completed routes → All completed legs in this camera group** to keep the whole trail visible. **Group imagery** applies one image across transfers.
 
 The **Sentinel-2** tab can reuse local imagery without an account. [Set up Copernicus](itinerary.md#sentinel-2-imagery) only if you want to download new imagery. Changing themes does not remove an applied layer.
+
+![Film settings showing the theme, camera and suggested titles](images/settings.png)
 
 Leave the opening and closing fields empty to use the suggested titles. **Closing statistics** lets you choose trip totals or a detailed recap with transport counts and estimated distances. The first destination’s flag normally identifies the trip region; you can change it on a cross-border trip. [How the totals are calculated](itinerary.md#duration-and-distance).
 
