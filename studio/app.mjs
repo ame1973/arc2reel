@@ -25,6 +25,7 @@ $('uiLanguage').onchange = () => {
   draw()
 }
 let doc
+let view = {}
 let tab = 'places'
 let flags = []
 let busy = false
@@ -106,6 +107,7 @@ function actions() {
   $('scope').disabled = !valid || busy
   $('preview').textContent = still ? t('Preview frame') : t('▷ Preview video')
   $('render').disabled = $('preview').disabled = busy || !valid
+  document.querySelectorAll('.seek').forEach((control) => { control.disabled = busy || !valid })
   historyControls()
   $('save').textContent = valid ? t('Save JSON') : t('Save draft')
   $('render').textContent = busy ? t('Working…') :
@@ -235,6 +237,7 @@ function seek(index) {
   clock()
   actions()
   run('preview')
+  if (window.innerWidth <= 815) $('stage').scrollIntoView({ block:'center' })
 }
 
 function draw() {
@@ -279,7 +282,7 @@ function draw() {
       tab = page
       draw()
       $('tabs').scrollIntoView({ block: 'nearest' })
-    }, seek)
+    }, seek, view)
   }
   options($('language'), languages, doc.language)
   $('uiLanguage').disabled = $('language').disabled = busy && !background
@@ -303,6 +306,7 @@ function load(data, example = false, restoredId) {
   unsaved = false
   $('saved').textContent = ''
   doc = next
+  view = {}
   project = restoredId ?? crypto.randomUUID()
   revision++
   $('scope').value = 'all'

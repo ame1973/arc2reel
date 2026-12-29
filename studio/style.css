@@ -191,19 +191,8 @@ nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
 .mapPanel .tools { margin:10px 0; align-items:end }
 .mapPanel canvas { display:block; width:100%; touch-action:none; cursor:crosshair; border-radius:10px }
 .mapPanel .hint { min-height:22px; padding-top:4px }
-.timeline { margin-top:16px; min-width:0 }
-.timeline .tools,.tripTools { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
-.timeline h3 { margin-right:auto }
-.timeline input { width:74px }
-.timeline :is(input,button),.tripTools button { padding:5px 8px; font-size:13px }
-.track { display:flex; overflow-x:auto; gap:2px; padding:10px 0; margin:4px 0 }
-.segment { flex:none; position:relative; min-width:64px; font-size:13px; font-weight:600; background:var(--edge); line-height:44px; text-align:center }
-.segment button { width:100%; height:44px; padding-right:20px; border:0; background:white; border-bottom:5px solid #1374c4; border-radius:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.segment span:not(.grip) { position:absolute; bottom:0; right:0; height:6px; background:repeating-linear-gradient(120deg,#ba611b 0 4px,white 4px 6px); pointer-events:none }
-.grip { position:absolute; inset:0 0 0 auto; width:22px; background:#ffffffbd; cursor:ew-resize; touch-action:none; font-size:20px }
-.segment input { position:absolute; width:1px; opacity:0; pointer-events:none }
-.segment:focus-within { outline:2px solid var(--accent); outline-offset:-2px }
-.tripTools { margin-bottom:10px }
+.tripTools { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px }
+.tripTools button { padding:5px 8px; font-size:13px }
 .tripTools [draggable] { cursor:grab }
 .trip.folded > :not(.tripHead,.tripTools) { display:none }
 .bar .tools { flex-wrap:wrap; align-items:end; padding:8px 0 }
@@ -212,4 +201,62 @@ nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
 @media (max-width:815px) {
   .bar .tools { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px }
   .bar label { min-width:0 }
+}
+.workspace { min-width:0; container-type:inline-size }
+.timeline { margin-top:16px; border:1px solid var(--edge); border-radius:14px; padding:16px; background:white; font-variant-numeric:tabular-nums }
+.timeTools,.timeBudget,.timing:not([hidden]),.timeInfo { display:flex; align-items:center; gap:8px }
+#editor .timeline h3 { margin:0 }
+.timeTools strong { font-weight:550; color:var(--accent) }
+.timeBudget { margin-left:auto; font-size:13px; color:var(--muted) }
+.timeline :is(button,input,select) { font-size:14px; padding:7px 10px; min-height:36px }
+.timeline input { width:78px }
+.timeline p:not(:empty) { margin-top:8px; color:#9b391e }
+.reel:not([hidden]) { display:flex; gap:2px; margin:13px 0 17px; border-radius:6px; overflow:hidden; background:white }
+.reel>* { min-width:0; overflow:hidden; text-align:center; display:flex; align-items:center; justify-content:center; background:var(--ice); font-size:12px; color:var(--muted) }
+.reel>span { white-space:nowrap; font-size:0; position:relative; background:repeating-linear-gradient(125deg,var(--edge) 0 3px,var(--ice) 3px 6px) }
+.reel button { container-type:inline-size; border:0; border-radius:0; padding:0; background:#e1edef; color:var(--ink) }
+.reel button[aria-pressed=true] { background:var(--navy); color:white }
+.reel span,.segment :is(strong,small) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.reel button span { margin:0 6px; font-size:13px }
+.reel button b { margin-left:6px; font-size:12px; font-weight:600 }
+@container (max-width:72px) { .reel button span { display:none } .reel button b { margin:0 } }
+.reel button:focus-visible,.segment button:focus-visible { outline-offset:-3px }
+.timeTools select { flex:1; font-weight:600 }
+.timeTools button[class^=step] { width:38px; font-size:23px; line-height:1; padding:4px }
+.track { display:flex; position:relative; margin:12px 0 6px; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#91aabd transparent; padding-bottom:5px }
+.segment { min-width:98px; position:relative; flex-shrink:0; border-right:2px solid white }
+.segment button { width:100%; text-align:left; display:block; background:var(--ice); border:0; border-radius:6px; padding:9px 20px 15px 10px }
+.segment :is(strong,small) { display:block }
+.segment small { color:var(--muted); font-size:12px; font-weight:500; margin-top:3px }
+.segment button::after,.segment button::before { content:''; position:absolute; bottom:0; height:6px }
+.segment button::before { left:0; right:var(--stay); background:#007f69; border-radius:0 0 0 4px }
+.segment button::after { right:0; width:var(--stay); background:repeating-linear-gradient(120deg,#b86015 0 4px,#ffeacc 4px 6px); border-radius:0 0 4px }
+.segment:is(.current,.dragging) button { background:#e1f5ef; box-shadow:inset 0 0 0 2px #007f69 }
+.grip { position:absolute; inset:0 -1px 0 auto; width:22px; cursor:ew-resize; touch-action:none; display:grid; place-items:center }
+.grip::after { content:''; width:2px; height:18px; border-inline:2px solid #6d8697; margin-bottom:6px }
+.timeInfo { justify-content:space-between; font-size:13px; flex-wrap:wrap }
+.timeSpan { font-weight:600; overflow-wrap:anywhere }
+.timing { margin-top:12px; align-items:flex-end }
+.timing label { display:flex; align-items:center; gap:6px }
+.timing label input { margin:0 }
+.timing button:first-of-type { margin-left:auto }
+@container (max-width:630px) {
+  .timing label { display:block }
+  .timing label input { display:block; margin-top:4px }
+}
+@container (max-width:500px) {
+  .timeline { padding:12px }
+  .timeTools,.timing { flex-wrap:wrap }
+  .timeBudget { margin:0; width:100% }
+  .timeBudget button { flex:1 }
+  .timing label { flex:1 0 42% }
+  .timing button { flex:auto; padding-inline:5px }
+  .timing label input { width:100% }
+}
+
+.leg { scroll-margin-top:20px }
+@container (max-width:445px) {
+  #summary { white-space:normal; margin-bottom:10px }
+  #tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:0 }
+  #tabs button { margin:0; font-size:13px; padding:8px 0 }
 }

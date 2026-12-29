@@ -253,3 +253,11 @@ test('target duration uses exact tenths and does not change pauses or short inva
     assert.deepEqual(plan.legs.map((l) => l.hold), compile(before).legs.map((l) => l.hold))
   }
 })
+
+test('timeline shows minute boundaries and snaps relative dragging to tenths', async () => {
+  const { timecode, dragTime } = await import('../studio/timeline.mjs')
+  assert.equal(timecode(59.96), '1:00.0')
+  assert.equal(timecode(125.7), '2:05.7')
+  assert.equal(dragTime(1.2, 24, 48), 1.7)
+  assert.equal(dragTime(1.2, -300, 48), 0.1)
+})

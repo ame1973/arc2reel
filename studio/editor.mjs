@@ -34,7 +34,7 @@ function promptDialog(title, body, cancel, submit, accept) {
 
 const expanded = new WeakSet()
 
-export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
+export function edit(doc, tab, t, changed, redraw, countries, go, seek, view) {
   const root = document.querySelector('#editor')
   root.replaceChildren()
   root.classList.remove('mapPanel')
@@ -66,6 +66,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
   function seconds(title, obj, key, minimum) {
     const wrapper = field(title, obj[key]?.toFixed(1), (v) => { obj[key] = v }, 'number')
     const input = wrapper.lastChild
+    input.name = key
     input.step = '0.1'
     input.min = minimum
     input.required = true
@@ -455,8 +456,8 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
       root.append(button(t('Add places first'), () => go('places'), 'wide'))
       return
     }
+    timeline(root, doc, t, refresh, seek, view, go, changed)
     root.append(el('p', t('Choose a starting point for each trip. Add it again as the last stop for a round trip.'), 'hint'))
-    timeline(root, doc, t, refresh, seek)
     doc.trips.forEach(tripCard)
     root.append(button(t('+ Add trip'), () => {
       doc.trips.push({ from: '', title: captions(doc.language).trip(doc.trips.length + 1), dates: '01.01 – 01.02', color: '#198c98', legs: [] })
