@@ -139,6 +139,10 @@ function checkCamera(settings, path) {
 
 export function compile(doc) {
   check(isObject(doc), 'Expected an itinerary object')
+  for (const key of ['openingTitle', 'closingTitle']) {
+    check(doc[key] === undefined || isLabel(doc[key]), `Invalid ${key}`)
+  }
+  check(doc.detailedRecap === undefined || typeof doc.detailedRecap === 'boolean', 'Invalid detailedRecap')
   filmTheme(doc.theme)
   checkCamera(doc.camera, 'camera')
   const { places, maps } = doc
@@ -302,4 +306,27 @@ export function previewRange(plan, selection = 'all') {
   check(list?.[0], 'Invalid preview segment')
   const offset = list[0].start
   return { offset, length: list.at(-1).end - offset }
+}
+
+// Count destination IDs, not translated names. Returning home is a leg
+// (and contributes distance) but not another destination visit.
+export function recap(legs, trips, places) {
+  const modes = {}, visits = new Map(), flags = new Set()
+  let longest = trips[0], max = -1, total = 0
+  for (const trip of trips) {
+    const km = trip.list.reduce((sum, leg) => sum + leg.d, 0)
+    if (km > max) { max = km; longest = trip }
+  }
+  for (const { i, b, mode, d } of legs) {
+    modes[mode] ??= { count: 0, km: 0 }
+    modes[mode].count++
+    modes[mode].km += d
+    total += d
+    if (b !== trips[i].from) {
+      visits.set(b, (visits.get(b) ?? 0) + 1)
+      flags.add(places[b].flag)
+    }
+  }
+  const [favorite, times] = [...visits].sort((a,b) => b[1]-a[1])[0]
+  return { modes, flags: [...flags], favorite, times, longest: longest.title, km: max, laps: total / (2 * Math.PI * R) }
 }

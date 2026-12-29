@@ -495,6 +495,10 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
     changed()
   }))
   root.append(el('h3', t('Opening and closing', '片頭與片尾')))
+  root.append(grid(text(t('Opening title', '片頭標題'),doc,'openingTitle'),text(t('Closing title','片尾標題'),doc,'closingTitle')))
+  root.append(pick(t('Closing statistics','片尾統計'), {
+    classic:t('Trip totals','旅程總計'), detailed:t('Travel recap · modes and highlights','旅行回顧・交通與足跡'),
+  },doc.detailedRecap ? 'detailed' : 'classic',(v) => { doc.detailedRecap = v === 'detailed'; changed() }))
   root.append(grid(
     field(t('Year', '年份'), doc.year, (v) => { doc.year = v }, 'number'),
     seconds(t('Intro (s)', '片頭（秒）'), doc, 'intro', 1),

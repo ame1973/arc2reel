@@ -100,3 +100,16 @@ export function movieTitle(doc) {
   if (!language || language === 'en') return `My ${year} travels from ${placeName(doc, first)}`
   return captions(language).cover(year, trips.length).join('')
 }
+
+const recapLabels = {
+  en: ['Around Earth', 'Longest trip', 'Most visited', 'Regions'],
+  'zh-TW': ['環繞地球', '最長旅程', '最常到訪', '國家／地區'],
+  'zh-CN': ['环绕地球', '最长旅程', '最常到访', '国家／地区'],
+  ja: ['地球一周', '最長の旅', '最多訪問', '国・地域'],
+  es: ['Vueltas al mundo', 'Viaje más largo', 'Más visitado', 'Regiones'],
+  fr: ['Tours du monde', 'Plus long voyage', 'Plus visité', 'Régions'],
+}
+export function recapCopy(language = 'en') {
+  const [laps, longest, favorite, regions] = recapLabels[language]
+  return { laps, longest, favorite, regions }
+}

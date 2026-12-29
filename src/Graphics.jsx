@@ -2,6 +2,7 @@ import React from 'react'
 import { Img, staticFile } from 'remotion'
 import {
   config,
+  legs,
   theme,
   trips,
   palette,
@@ -10,7 +11,8 @@ import {
   counts,
 } from './trips.mjs'
 import { clamp } from './Globe'
-import { captions, placeName as localizedPlace } from './languages.mjs'
+import { recap } from './plan.mjs'
+import { label, recapCopy, captions, placeName as localizedPlace } from './languages.mjs'
 const { ink: base, ice, accent: gold } = theme
 const regionNames = new Intl.DisplayNames([config.language ?? 'en'], { type: 'region' })
 const copy = captions(config.language)
@@ -515,7 +517,51 @@ function Stripe() {
     </div>
   )
 }
+const summary = recap(legs, trips, config.places)
+const words = recapCopy(config.language)
+const titleFit = (text, max) => text ? {
+  fontSize: Math.max(28, Math.min(max, 934 / Array.from(text).length)),
+  overflow: 'hidden', textOverflow: 'ellipsis', padding: '0 54px',
+} : { fontSize: max }
+
+function Highlights() {
+  const { modes, flags, favorite, times, longest, km, laps } = summary
+  const clip = { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }
+  return (
+    <>
+      <Center y={452} style={{ fontSize: 36, color: ice }}>
+        {words.laps} × {laps.toLocaleString(config.language ?? 'en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      </Center>
+      <div style={{ ...panel, top: 1050, padding: '22px 34px', fontSize: 30 }}>
+        <div style={{ ...row, gap: 17, marginBottom: 15 }}>
+          <strong>{flags.length} {words.regions}</strong>
+          {flags.slice(0, 10).map((id) => <Flag key={id} id={id} w={43} />)}
+          {flags.length > 10 && `+${flags.length - 10}`}
+        </div>
+        {[[words.longest, longest, `${format(km)} km`],
+          ...(times > 1 ? [[words.favorite, placeName(favorite), `× ${times}`]] : []),
+        ].map(([key, text, value]) => (
+          <div key={key} style={{ ...row, gap: 22, lineHeight: 1.5 }}>
+            <span style={{ color: ice }}>{key}</span>
+            <strong style={{ ...clip, flex: 1 }}>{text}</strong>
+            <span style={{ color: gold }}>{value}</span>
+          </div>
+        ))}
+        <div style={{ ...row, marginTop: 20, borderTop: '1px solid #ffffff55', paddingTop: 16 }}>
+          {Object.entries(modes).map(([mode, info]) => (
+            <div key={mode} style={{ flex: 1, textAlign: 'center', fontSize: 26 }}>
+              <div>{copy.modes[mode]} × {info.count}</div>
+              <div style={{ color: gold }}>{format(info.km)} km</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
 export function Cover({ end }) {
+  const opening = label(config.openingTitle, config.language)
+  const closing = label(config.closingTitle, config.language)
   const departures = [...new Set(trips.map((trip) => trip.from))]
   const first = departures[0]
   const single = departures.length === 1
@@ -528,9 +574,9 @@ export function Cover({ end }) {
         </Center>
         <Center
           y={320}
-          style={{ fontSize: config.language === 'fr' ? 80 : 93, fontWeight: 870, letterSpacing: -1 }}
+          style={{ ...titleFit(opening, config.language === 'fr' ? 80 : 93), fontWeight: 870, letterSpacing: -1 }}
         >
-          {before}<span style={{ color: gold }}>{highlight}</span>{after}
+          {opening ?? <>{before}<span style={{ color: gold }}>{highlight}</span>{after}</>}
         </Center>
         <Center
           y={465}
@@ -597,11 +643,13 @@ export function Cover({ end }) {
         )}
       </Center>
 
-      <div style={{ ...panel, top: 1280, padding: '21px 41px' }}>
-        <Regions data={counts} />
-      </div>
-      <Center y={1425} style={{ fontWeight: 800, fontSize: config.language === 'ja' ? 53 : 64 }}>
-        {copy.end(config.year + 1)}
+      {config.detailedRecap ? <Highlights /> : (
+        <div style={{ ...panel, top: 1280, padding: '21px 41px' }}>
+          <Regions data={counts} />
+        </div>
+      )}
+      <Center y={1425} style={{ fontWeight: 800, ...titleFit(closing, config.language === 'ja' ? 53 : 64) }}>
+        {closing ?? copy.end(config.year + 1)}
       </Center>
       <Center
         y={1528}

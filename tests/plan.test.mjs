@@ -238,3 +238,19 @@ test('globe themes change styling only and reject unknown presets', async () => 
   for (const theme of Object.keys(themes)) assert.deepEqual(compile({ ...doc, theme }), compile(doc))
   for (const theme of ['bad', null, 'constructor']) assert.throws(() => compile({ ...doc, theme }))
 })
+
+test('recap counts destination IDs and transport legs, not home arrivals or unused places', async () => {
+  const { recap } = await import('../src/plan.mjs')
+  const doc = demo()
+  doc.trips = [doc.trips[0], structuredClone(doc.trips[0])]
+  const { legs, trips, total } = compile(doc)
+  const result = recap(legs, trips, doc.places)
+  assert.equal(result.times, 2)
+  assert.notEqual(result.favorite, trips[0].from)
+  assert.deepEqual(result.flags, ['kr'])
+  assert.equal(result.modes.F.count, 4)
+  assert.ok(Math.abs(result.km * 2 - total) < 0.001)
+  assert.ok(Math.abs(result.laps * 2 * Math.PI * R - total) < 0.001)
+  assert.throws(() => compile({ ...doc, detailedRecap: 'yes' }))
+  assert.throws(() => compile({ ...doc, closingTitle: {} }))
+})
