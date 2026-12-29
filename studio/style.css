@@ -79,9 +79,14 @@ textarea { resize:vertical; min-height:90px }
 .legActions details[open] { padding:8px; background:var(--ice); border-radius:8px }
 .legActions details[open] .grid { grid-auto-flow:row; grid-template-columns:1fr 1fr }
 .legActions details button { margin:8px 0 }
-.tripHead { font-size:17px }
+.tripHead { font-size:17px; flex-wrap:wrap; row-gap:4px }
+.tripName { min-width:0; max-width:calc(100% - 22px); overflow-wrap:anywhere; background:white }
 .tripHead::before { content:''; width:11px; height:11px; background:var(--route); border-radius:50% }
 .tripHead .hint { margin-right:auto }
+@container (max-width:500px) {
+  .tripName { flex-basis:calc(100% - 22px) }
+  .tripHead .hint { margin-left:21px }
+}
 .remove { border:none; font-size:21px; line-height:1; background:transparent; color:var(--muted); padding:6px }
 .remove:not(:disabled):hover { background:#feeae6; color:#993a25 }
 .route { padding:18px 0 0; margin:18px 0 0; border-top:1px solid #e3ebf0 }
@@ -187,7 +192,7 @@ nav button { white-space:nowrap }
 .history :is(button,select) { padding:5px 8px; font-size:13px }
 #recent { width:auto; max-width:45% }
 nav { flex-wrap:wrap; gap:8px }
-.tripTools { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px }
+.tripTools { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px }
 .tripTools button { padding:5px 8px; font-size:13px }
 .tripTools [draggable] { cursor:grab }
 .trip.folded > :not(.tripHead,.tripTools) { display:none }

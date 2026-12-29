@@ -334,9 +334,16 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek, view) {
   function tripCard(trip, index) {
     const card = el('section', null, 'trip')
     card.style.setProperty('--route', trip.color)
-    tripTools(doc, trip, index, card, t, refresh)
     const top = el('div', null, 'tripHead')
-    top.append(el('strong', t('Trip {}', index + 1)))
+    const title = text(t('Title'), trip, 'title')
+    const heading = el('strong', null, 'tripName')
+    const updateHeading = () => {
+      const name = title.lastChild.value.trim() || t('Untitled trip')
+      heading.textContent = `${t('Trip {}', index + 1)} · ${name}`
+    }
+    updateHeading()
+    title.lastChild.addEventListener('input', updateHeading)
+    top.append(heading)
     top.append(el('span', `${trip.legs.length} ${t('legs')}`, 'hint'))
     top.append(button(t('Remove trip'), () => {
       if (!confirm(t('Remove this trip and its stops?'))) return
@@ -347,9 +354,11 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek, view) {
       trip.color = v
       card.style.setProperty('--route', v)
     }, 'color')
-    const fields = grid(text(t('Title'), trip, 'title'), field(t('Dates'), trip.dates, (v) => { trip.dates = v }), color)
+    const fields = grid(title, field(t('Dates'), trip.dates, (v) => { trip.dates = v }), color)
     fields.classList.add('tripFields')
-    card.append(top, fields)
+    card.append(top)
+    tripTools(doc, trip, index, card, t, refresh, heading)
+    card.append(fields)
     const regions = new Set(trip.legs.filter((leg) => leg.to !== trip.from).map((leg) => doc.places[leg.to].flag))
     if (regions.size > 1) {
       const choices = Object.fromEntries([...regions].map((code) => [code, countries[code]]))

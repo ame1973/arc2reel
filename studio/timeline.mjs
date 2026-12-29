@@ -24,7 +24,7 @@ export function retime(doc, seconds) {
 }
 
 const collapsed = new WeakSet()
-export function tripTools(doc, trip, index, card, t, refresh) {
+export function tripTools(doc, trip, index, card, t, refresh, heading) {
   const tools = el('div', null, 'tripTools')
   function move(from, to) {
     const [item] = doc.trips.splice(from, 1)
@@ -33,7 +33,10 @@ export function tripTools(doc, trip, index, card, t, refresh) {
   }
   const handle = button(t('⠿ Move'), () => {})
   handle.draggable = true
-  handle.ondragstart = (e) => e.dataTransfer.setData('application/x-trip', String(index))
+  handle.ondragstart = (e) => {
+    e.dataTransfer.setData('application/x-trip', String(index))
+    e.dataTransfer.setDragImage(heading, 12, 12)
+  }
   card.ondragover = (e) => { if (e.dataTransfer.types.includes('application/x-trip')) e.preventDefault() }
   card.ondrop = (e) => {
     const source = e.dataTransfer.getData('application/x-trip')

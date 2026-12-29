@@ -250,6 +250,7 @@ export const traditional = {
   'Trip editor': '行程編輯',
   'Trip totals': '旅程總計',
   'Trip {}': '第 {} 趟',
+  'Untitled trip': '未命名旅程',
   'True colour · up to 10 m/px. Larger areas use a coarser scale. Cloud estimates apply to whole scenes.': '真彩色影像，最高約 10 公尺／像素。範圍愈大，解析度愈低。雲量為整幅影像的估算。',
   'Two flights': '搭機往返',
   'Unknown coverage': '範圍未知',
