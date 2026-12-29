@@ -209,6 +209,17 @@ function changed(field) {
   autoFrame()
 }
 
+function seek(index) {
+  if (!valid || busy) return
+  const leg = compile({ ...doc, draft: true }).legs[index]
+  if (!leg) return
+  $('scope').value = 'still'
+  $('frame').value = leg.start + Math.floor(leg.move / 2)
+  clock()
+  actions()
+  run('preview')
+}
+
 function draw() {
   chinese = doc.language.startsWith('zh')
   document.documentElement.lang = chinese ? 'zh-TW' : 'en'
@@ -224,7 +235,7 @@ function draw() {
   $('tabs').replaceChildren()
   for (const [key, text] of Object.entries({
     places: t('1. Places', '1. 地點'), trips: t('2. Itinerary', '2. 旅程'),
-    film: t('3. Film settings', '3. 影片設定'), sentinel: 'Sentinel-2', json: 'JSON',
+    film: t('3. Film settings', '3. 影片設定'), map: t('Map', '地圖'), sentinel: 'Sentinel-2', json: 'JSON',
   })) {
     const b = button(text, () => {
       if (key === 'json') {
@@ -251,7 +262,7 @@ function draw() {
       tab = page
       draw()
       $('tabs').scrollIntoView({ block: 'nearest' })
-    })
+    }, seek)
   }
   options($('language'), languages, doc.language)
   $('language').disabled = busy && !background

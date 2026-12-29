@@ -186,3 +186,8 @@ nav button { white-space:nowrap }
 .history { flex-wrap:wrap; margin-bottom:8px; gap:6px }
 .history :is(button,select) { padding:5px 8px; font-size:13px }
 #recent { width:auto; max-width:45% }
+nav,.mapPanel .tools { flex-wrap:wrap; gap:8px }
+.mapPanel { margin-top:14px }
+.mapPanel .tools { margin:10px 0; align-items:end }
+.mapPanel canvas { display:block; width:100%; touch-action:none; cursor:crosshair; border-radius:10px }
+.mapPanel .hint { min-height:22px; padding-top:4px }

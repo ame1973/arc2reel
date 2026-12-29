@@ -1,3 +1,4 @@
+import { mapEditor } from './map.mjs'
 import { label, placeName } from '../src/languages.mjs'
 import { cameraGroups, formats } from '../src/plan.mjs'
 import { choicesFor, directLine, endpoints, insertStop, refreshLines, removePlace, removeStop, syncRegions } from './model.mjs'
@@ -32,9 +33,10 @@ function promptDialog(title, body, cancel, submit, accept) {
 
 const expanded = new WeakSet()
 
-export function edit(doc, tab, t, changed, redraw, countries, go) {
+export function edit(doc, tab, t, changed, redraw, countries, go, seek) {
   const root = document.querySelector('#editor')
   root.replaceChildren()
+  root.classList.remove('mapPanel')
   const keys = Object.keys(doc.places)
   const locale = doc.language
   const placeOptions = (list) => Object.fromEntries(list.map((key) => [key, placeName(doc, key)]))
@@ -163,8 +165,8 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
     container.append(find, results)
     return container
   }
-  function addPlace() {
-    const place = { name: '', flag: doc.places[keys[0]]?.flag ?? 'tw', coordinates: [null, null] }
+  function addPlace(location, insert) {
+    const place = { name: '', flag: doc.places[keys[0]]?.flag ?? 'tw', coordinates: location ?? [null, null] }
     const name = field(t('Place name', '地點名稱'), '', (v) => { place.name = v.trim() }, 'text', true)
     name.lastChild.required = true
     name.lastChild.placeholder = t('Landmark, building, station or town', '景點、建築、車站或城鎮')
@@ -182,6 +184,7 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
       if (!place.name) return false
       const key = crypto.randomUUID()
       doc.places[key] = place
+      insert?.(key)
       if (found) attribute()
       refresh()
     })
@@ -207,9 +210,10 @@ export function edit(doc, tab, t, changed, redraw, countries, go) {
       refresh()
     })
   }
+  if (tab === 'map') return mapEditor(root, doc, t, addPlace, refresh, seek)
   if (tab === 'places') {
     const heading = el('div', null, 'heading')
-    heading.append(el('h3', t('Your places', '旅程地點')), button(t('+ Add place', '＋ 新增地點'), addPlace, 'add'))
+    heading.append(el('h3', t('Your places', '旅程地點')), button(t('+ Add place', '＋ 新增地點'), () => addPlace(), 'add'))
     root.append(heading, el('p', t('Add any landmark, building, station or town. The first destination sets the trip region.', '地點可以是景點、建築、車站或城鎮。每趟依首個目的地的旗幟統計國家／地區，跨國旅程可另選。'), 'hint'))
     for (const key of keys) {
       const place = doc.places[key]

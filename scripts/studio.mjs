@@ -12,7 +12,7 @@ import { compile, previewRange } from '../src/plan.mjs'
 
 const host = '127.0.0.1'
 const types = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript',
+  '.jpg': 'image/jpeg', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript',
   '.json': 'application/json', '.mp4': 'video/mp4', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8',
 }
@@ -21,7 +21,7 @@ const assets = new Map([
   ['/flags.json', 'node_modules/flag-icons/country.json'],
   ...[
     'studio/satellite-library.mjs', 'studio/satellite-jobs.mjs', 'studio/controls.mjs', 'studio/satellite-dialog.mjs', 'studio/satellite.mjs',
-    'studio/history.mjs', 'studio/app.mjs', 'studio/editor.mjs', 'studio/model.mjs', 'studio/style.css',
+    'studio/map.mjs', 'assets/earth.jpg', 'studio/history.mjs', 'studio/app.mjs', 'studio/editor.mjs', 'studio/model.mjs', 'studio/style.css',
     'src/plan.mjs', 'src/languages.mjs', 'assets/NotoSansTC.ttf', 'assets/logo.svg',
     'examples/demo.json', 'examples/round-trip.json', 'examples/world.json',
     'docs/demo-preview.mp4', 'docs/demo-preview.zh-TW.mp4',

@@ -224,3 +224,18 @@ test('undo coalesces typing, branches after undo and restores unfinished drafts'
   assert.deepEqual(recent(storage).map((draft) => draft.id), [6, 5, 4, 3, 2])
   assert.deepEqual(JSON.parse(recent(storage)[0].state).doc.trips, [])
 })
+
+test('map edits wrap the dateline and preserve both halves of a track', async () => {
+  const { movePin, splitRoute, wrap } = await import('../studio/map.mjs')
+  assert.equal(wrap(181), -179)
+  const doc = toStudio(demo)
+  const trip = doc.trips[0]
+  const index = trip.legs.findIndex((leg) => leg.mode !== 'flight')
+  const track = trip.legs[index].line.coordinates
+  doc.places.new = { name:'Stop', flag:'kr', coordinates:[127,36] }
+  splitRoute(doc,trip,index,1,'new')
+  movePin(doc,'new',[127,37])
+  assert.deepEqual(trip.legs[index].line.coordinates.at(-1), [127,37])
+  assert.deepEqual(trip.legs[index+1].line.coordinates.slice(1),track.slice(1))
+  compile(doc)
+})
