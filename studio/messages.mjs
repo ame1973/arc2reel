@@ -154,6 +154,7 @@ export const traditional = {
   'Open full PNG': '開啟原圖 PNG',
   'Open the original itinerary to identify this older image.': '請匯入原行程以比對這張舊版影像。',
   'Opening and closing': '片頭與片尾',
+  'Leave titles blank to use the suggested text in the film language.': '標題留空時，影片會使用欄位中顯示的預設文字，並依影片語言自動更新。',
   'Opening title': '片頭標題',
   'Optional online lookups:': '選用線上查詢：',
   'Output': '輸出影片',

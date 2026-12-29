@@ -493,12 +493,21 @@ export function edit(doc, tab, t, changed, redraw, countries, go, seek, view) {
     changed()
   }))
   root.append(el('h3', t('Opening and closing')))
-  root.append(grid(text(t('Opening title'),doc,'openingTitle'),text(t('Closing title'),doc,'closingTitle')))
+  const opening = text(t('Opening title'), doc, 'openingTitle')
+  const closing = text(t('Closing title'), doc, 'closingTitle')
+  const copy = captions(locale)
+  function showDefaults() {
+    const validYear = Number.isInteger(doc.year) && doc.year > 0
+    opening.lastChild.placeholder = validYear ? copy.cover(doc.year, doc.trips.length).join('') : ''
+    closing.lastChild.placeholder = validYear ? copy.end(doc.year + 1) : ''
+  }
+  showDefaults()
+  root.append(grid(opening, closing), el('p', t('Leave titles blank to use the suggested text in the film language.'), 'hint'))
   root.append(pick(t('Closing statistics'), {
     classic:t('Trip totals'), detailed:t('Travel recap · modes and highlights'),
   },doc.detailedRecap ? 'detailed' : 'classic',(v) => { doc.detailedRecap = v === 'detailed'; changed() }))
   root.append(grid(
-    field(t('Year'), doc.year, (v) => { doc.year = v }, 'number'),
+    field(t('Year'), doc.year, (v) => { doc.year = v; showDefaults() }, 'number'),
     seconds(t('Intro (s)'), doc, 'intro', 1),
     seconds(t('Outro (s)'), doc, 'outro', 1.3),
   ))
